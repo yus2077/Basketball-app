@@ -1,4 +1,4 @@
-const CACHE = "entrenador-v1";
+const CACHE = "entrenador-v2";
 const FILES = [
   "./",
   "./index.html",
@@ -7,7 +7,12 @@ const FILES = [
   "./icon-512.png",
   "./assets/character_360.webp",
   "./assets/court_640.webp",
-  "./assets/gym_640.webp"
+  "./assets/gym_640.webp",
+  "./assets/fund-tiro.webp",
+  "./assets/fund-bote.webp",
+  "./assets/fund-defensa.webp",
+  "./assets/fund-pies.webp",
+  "./assets/fund-acond.webp"
 ];
 
 self.addEventListener("install", (e) => {

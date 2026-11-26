@@ -12,992 +12,1110 @@
 <title>Entrenador de Basketball</title>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#eef0f4; --muted:#9aa3b2; --accent:#ff7a1a; --ok:#3ecf8e; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
-  header { padding:20px 16px 4px; text-align:center; }
-  header h1 { margin:0; font-size:1.5rem; }
-  header h1 span { color:var(--accent); }
-  #hud { font-size:.9rem; color:var(--muted); margin-top:4px; }
-  nav { display:flex; gap:6px; justify-content:center; padding:12px 16px; flex-wrap:wrap; }
-  nav button { background:var(--card); color:var(--muted); border:1px solid var(--line); padding:8px 14px; border-radius:999px; cursor:pointer; font-size:.9rem; }
-  nav button.active { background:var(--accent); color:#111; border-color:var(--accent); font-weight:600; }
-  main { max-width:760px; margin:0 auto; padding:8px 16px 40px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
-  .card h2 { margin:0 0 10px; font-size:1.1rem; }
-  label { display:block; font-size:.85rem; color:var(--muted); margin:10px 0 4px; }
-  select, input, textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:.95rem; font-family:inherit; }
-  textarea { resize:vertical; min-height:60px; }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .btn { background:var(--accent); color:#111; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; margin-top:12px; font-size:.95rem; }
-  .btn.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
-  .btn.small { padding:5px 10px; font-size:.8rem; margin-top:0; }
-  .chip { display:inline-block; font-size:.75rem; padding:3px 9px; border-radius:999px; background:var(--bg); border:1px solid var(--line); color:var(--muted); margin:2px 2px 2px 0; }
-  .chip.on { color:var(--ok); border-color:var(--ok); }
-  .chip.lvl-Principiante { color:var(--ok); }
-  .chip.lvl-Intermedio { color:#ffc24a; }
-  .chip.lvl-Avanzado { color:#ff6b6b; }
-  .ex { border-top:1px solid var(--line); padding:12px 0; }
-  .ex:first-of-type { border-top:0; padding-top:0; }
-  .ex h3 { margin:0 0 4px; font-size:1rem; }
-  .ex p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
-  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
-  .routine-item { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
-  .routine-item:first-child { border-top:0; }
+  :root { --bg:#f4f1ea; --ink:#111; --card:#fff; --muted:#5b5b66; --accent:#ff5a1f; --accent-soft:#ffe3d6; --ok:#1fbf75; --line:#e6e1d6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.4; padding-bottom:86px; }
+  .hidden { display:none !important; }
+  .display { font-family:'Bangers','Impact',sans-serif; letter-spacing:1px; }
+  button { font-family:inherit; cursor:pointer; }
   .muted { color:var(--muted); font-size:.9rem; }
-  .stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; text-align:center; }
-  .stat b { display:block; font-size:1.3rem; color:var(--accent); }
-  .stat span { font-size:.75rem; color:var(--muted); }
-  .log { border-top:1px solid var(--line); padding:10px 0; display:flex; justify-content:space-between; gap:10px; align-items:center; }
-  .log:first-child { border-top:0; }
-  .zgrid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
-  .zcell { border:1px solid var(--line); border-radius:10px; padding:10px; color:var(--text); }
-  .zcell span, .zcell small { display:block; font-size:.8rem; color:var(--muted); }
-  .zcell b { font-size:1.2rem; }
-  .hidden { display:none; }
-  .big { font-size:2.4rem; font-weight:700; color:var(--accent); margin:8px 0; }
-  @media (max-width:500px) { .row { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(2, 1fr); } .zgrid { grid-template-columns:1fr; } }
-  .wk-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; background:#fff; border:3px solid #111; border-radius:6px; padding:10px; margin-bottom:12px; box-shadow:4px 4px 0 #111; }
-  .wk-stats b { font-family:'Bangers','Impact',sans-serif; font-size:1.8rem; color:var(--accent); text-shadow:2px 2px 0 #111; display:block; }
-  .wk-stats span { color:#333; font-weight:700; font-size:.8rem; }
-  .wk-block { margin-bottom:12px; }
-  .wk-head { display:flex; justify-content:space-between; gap:8px; background:#111; color:#fff; padding:4px 12px; font-family:'Bangers','Impact',sans-serif; letter-spacing:1px; transform:skew(-6deg); margin-bottom:8px; }
-  .wk-row { display:flex; gap:10px; align-items:flex-start; background:#fff; color:#111; border:2px solid #111; border-radius:4px; padding:8px; margin-bottom:6px; }
-  .wk-row .muted { font-size:.82rem; }
-  .wk-num { width:32px; height:32px; flex:0 0 32px; background:var(--accent); border:2px solid #111; border-radius:4px; display:flex; align-items:center; justify-content:center; font-family:'Bangers','Impact',sans-serif; font-size:1.2rem; color:#fff; text-shadow:1px 1px 0 #111; }
-  /* Estilo anime deportivo original: tinta, tramas, velocidad */
-  :root { --bg:#0b0d1a; --card:#fff6e0; --line:#111; --text:#111; --muted:#4a4a5a; --accent:#ff5a1f; --ok:#1fbf75; }
-  body {
-    background:
-      radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.4px) 0 0 / 10px 10px,
-      repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,90,31,.07) 46px 48px),
-      var(--bg);
-    min-height: 100vh;
-  }
-  header h1 { font-family: 'Bangers', 'Impact', sans-serif; font-size: 2.6rem; letter-spacing: 2px; color: #fff; text-shadow: 3px 3px 0 #111; transform: skew(-6deg); }
-  header h1 span { color: var(--accent); text-shadow: 3px 3px 0 #111; }
-  #hud { color: #ffe9c7; font-weight: 700; letter-spacing: .5px; }
-  nav button { font-family: 'Bangers', 'Impact', sans-serif; font-size: 1.15rem; letter-spacing: 1px; background: #fff6e0; color: #111; border: 3px solid #111; box-shadow: 3px 3px 0 #111; border-radius: 4px; padding: 6px 14px; }
-  nav button.active { background: var(--accent); color: #fff; text-shadow: 1px 1px 0 #111; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #111; }
-  .card { position: relative; background: var(--card); color: #111; border: 3px solid #111; border-radius: 6px; box-shadow: 6px 6px 0 #111; }
-  .card::after { content: ''; position: absolute; right: -3px; top: -3px; width: 64px; height: 22px; background: var(--accent); border: 3px solid #111; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); }
-  .card h2 { display: inline-block; font-family: 'Bangers', 'Impact', sans-serif; font-size: 1.6rem; letter-spacing: 1px; background: #111; color: #fff; padding: 2px 12px; transform: skew(-8deg); margin: 0 0 12px; }
-  label { color: #333; font-weight: 700; }
-  select, input, textarea { background: #fff; color: #111; border: 2px solid #111; border-radius: 4px; }
-  .btn { font-family: 'Bangers', 'Impact', sans-serif; font-size: 1.25rem; letter-spacing: 1px; background: var(--accent); color: #fff; border: 3px solid #111; border-radius: 4px; box-shadow: 3px 3px 0 #111; text-shadow: 1px 1px 0 #111; }
-  .btn.ghost { background: #fff; color: #111; text-shadow: none; }
-  .btn.small { font-size: 1rem; }
-  .chip { background: #fff; color: #111; border: 2px solid #111; font-weight: 700; border-radius: 2px; }
-  .chip.on { background: var(--ok); color: #111; }
-  .chip.lvl-Principiante { color: #0b7a4b; }
-  .chip.lvl-Intermedio { color: #9a6200; }
-  .chip.lvl-Avanzado { color: #b3261e; }
-  .ex { border-top: 2px dashed #111; }
-  .ex h3 { font-family: 'Bangers', 'Impact', sans-serif; font-size: 1.3rem; letter-spacing: .5px; color: #111; }
-  .ex p, .routine-item .muted, .muted { color: #4a4a5a; }
-  .routine-item { border-top: 2px dashed #111; }
-  .log { border-top: 2px dashed #111; }
-  .big { font-family: 'Bangers', 'Impact', sans-serif; font-size: 3.2rem; color: var(--accent); text-shadow: 3px 3px 0 #111; }
-  .stat b { font-family: 'Bangers', 'Impact', sans-serif; font-size: 1.8rem; color: var(--accent); text-shadow: 2px 2px 0 #111; }
-  .stat span { color: #333; font-weight: 700; }
-  .zcell { border: 3px solid #111; border-radius: 4px; box-shadow: 3px 3px 0 #111; color: #111; }
-  .zcell span, .zcell small { color: #333; }
-  .zcell b { font-family: 'Bangers', 'Impact', sans-serif; font-size: 1.5rem; }
-  #sessionPanel { background: #fff; border: 3px solid #111 !important; box-shadow: 4px 4px 0 #111; color: #111; }
-  #sessionPanel .muted { color: #4a4a5a; }
-  header { background: linear-gradient(rgba(11,13,26,.55), rgba(11,13,26,.9)), url('assets/court_640.webp') center/cover; border-bottom: 3px solid #111; padding-bottom: 14px; }
-  nav { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; justify-content:space-around; gap:4px; padding:8px 6px; margin:0; background:#111; border-top:3px solid #111; }
-  nav button { flex:1; padding:6px 2px; font-size:1rem; border-radius:4px; }
-  nav button.active { transform:none; box-shadow:none; }
-  body { padding-bottom:84px; }
-  .ob { position:fixed; inset:0; background:rgba(11,13,26,.85); display:flex; align-items:flex-start; justify-content:center; padding:16px; padding-top:max(16px, env(safe-area-inset-top)); padding-bottom:110px; overflow-y:auto; -webkit-overflow-scrolling:touch; z-index:50; }
-  .ob-card { width:100%; max-width:440px; margin:auto 0; background:#fff6e0; color:#111; border:3px solid #111; border-radius:6px; box-shadow:6px 6px 0 #111; padding:18px; }
-  .ob-card input { width:100%; font-size:1rem; }
-  .ob-title { font-family:'Bangers','Impact',sans-serif; font-size:1.6rem; letter-spacing:1px; margin:6px 0 8px; }
-  .ob-card .btn { min-height:44px; min-width:110px; }
-  .ob-card .row { position:relative; z-index:2; }
-  .ob-opt { display:flex; justify-content:space-between; align-items:center; border:2px solid #111; border-radius:4px; padding:10px; margin-bottom:8px; background:#fff; color:#111; cursor:pointer; }
-  .ob-opt.on { background:var(--accent); color:#fff; }
-  .ob-opt.on .muted { color:#fff; }
-  .wk { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:6px; }
-  .wk div { text-align:center; border:2px solid #111; border-radius:4px; padding:6px 0; background:#fff; color:#111; font-weight:700; font-size:.85rem; }
-  .wk div.today { background:var(--accent); color:#fff; }
-  .wk div.done::after { content:'✓'; display:block; color:#0b7a4b; font-size:.8rem; }
-  .ex-thumb { position:relative; height:110px; border:2px solid #111; border-radius:4px; background:linear-gradient(135deg,#111 0%,#3a3f55 100%); overflow:hidden; margin-bottom:8px; }
-  .ex-thumb span { position:absolute; left:8px; top:6px; z-index:2; background:var(--accent); color:#fff; border:2px solid #111; font-family:'Bangers','Impact',sans-serif; letter-spacing:1px; padding:0 8px; font-size:.9rem; }
-  .ex-thumb { background-size:cover; background-position:center 30%; }
-  .ex-thumb video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
-  .ob.hidden { display:none; }
+  .small { font-size:.8rem; }
+
+  /* Barra superior */
+  .topbar { position:sticky; top:0; z-index:15; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; padding-top:max(12px, env(safe-area-inset-top)); background:var(--bg); border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:8px; font-family:'Bangers','Impact',sans-serif; font-size:1.5rem; letter-spacing:1px; }
+  .brand .ball { width:28px; height:28px; border-radius:50%; background:var(--accent); border:2px solid var(--ink); position:relative; }
+  .brand .ball::before, .brand .ball::after { content:''; position:absolute; background:var(--ink); }
+  .brand .ball::before { left:50%; top:0; bottom:0; width:2px; transform:translateX(-50%); }
+  .brand .ball::after { top:50%; left:0; right:0; height:2px; transform:translateY(-50%); }
+  .xp { font-size:.8rem; font-weight:700; background:var(--card); border:2px solid var(--ink); border-radius:999px; padding:4px 10px; }
+
+  main { max-width:640px; margin:0 auto; padding:14px 16px 24px; }
+  .card { background:var(--card); border:2px solid var(--ink); border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:4px 4px 0 var(--ink); }
+  .eyebrow { font-size:.72rem; font-weight:800; letter-spacing:1.2px; color:var(--accent); text-transform:uppercase; }
+  h1, h2, h3 { margin:0; }
+  .h1 { font-size:1.6rem; font-weight:800; }
+  .h2 { font-size:1.15rem; font-weight:800; }
+  .section-title { display:flex; align-items:center; gap:8px; margin:6px 0 10px; }
+  .section-title::before { content:''; width:4px; height:20px; background:var(--accent); border-radius:2px; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--accent); color:#fff; border:2px solid var(--ink); border-radius:12px; padding:12px 16px; font-weight:800; font-size:1rem; box-shadow:3px 3px 0 var(--ink); }
+  .btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  .btn.block { width:100%; }
+  .btn.ghost { background:var(--card); color:var(--ink); }
+  .btn.sm { padding:7px 12px; font-size:.85rem; border-radius:10px; box-shadow:2px 2px 0 var(--ink); }
+  .btn[disabled] { opacity:.5; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  label { display:block; font-size:.82rem; font-weight:700; color:#333; margin:10px 0 4px; }
+  select, input, textarea { width:100%; background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:10px; padding:10px; font-size:1rem; font-family:inherit; }
+  textarea { min-height:60px; resize:vertical; }
+  .chip { display:inline-block; font-size:.74rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#fff; border:2px solid var(--ink); margin:2px 4px 2px 0; }
+  .chip.on { background:var(--ok); }
+  .chip.lvl-Principiante { color:#0b7a4b; } .chip.lvl-Intermedio { color:#9a6200; } .chip.lvl-Avanzado { color:#b3261e; }
+
+  /* Navegación inferior */
+  nav.tabs { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; background:#fff; border-top:2px solid var(--ink); padding:6px 4px; padding-bottom:max(6px, env(safe-area-inset-bottom)); }
+  nav.tabs button { flex:1; background:none; border:0; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.7rem; font-weight:700; color:#777; padding:4px 0; }
+  nav.tabs button svg { width:22px; height:22px; }
+  nav.tabs button.active { color:var(--accent); }
+
+  /* Semana */
+  .week { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:10px 0 4px; }
+  .week div { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:50%; border:2px solid #cfc8b8; font-weight:800; font-size:.85rem; color:#777; background:#fff; }
+  .week div.today { border-color:var(--accent); color:var(--accent); }
+  .week div.done { background:var(--accent); border-color:var(--ink); color:#fff; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; background:#efe9dc; border-radius:12px; padding:4px; margin:12px 0; }
+  .seg button { border:0; background:none; padding:9px; border-radius:9px; font-weight:800; color:#555; }
+  .seg button.on { background:var(--accent); color:#fff; }
+
+  /* Tarjetas con imagen */
+  .media { display:flex; gap:12px; align-items:center; }
+  .thumb { width:64px; height:64px; flex:0 0 64px; border-radius:10px; border:2px solid var(--ink); background:#222 center 25%/cover no-repeat; }
+  .thumb.lg { width:84px; height:84px; flex-basis:84px; }
+  .banner { height:150px; border-radius:12px; border:2px solid var(--ink); background:#222 center 25%/cover no-repeat; position:relative; overflow:hidden; margin-bottom:10px; }
+  .banner .tag { position:absolute; left:10px; top:10px; background:var(--accent); color:#fff; font-size:.7rem; font-weight:800; letter-spacing:1px; padding:3px 8px; border-radius:6px; border:2px solid var(--ink); text-transform:uppercase; }
+  .chev { margin-left:auto; font-size:1.4rem; color:#999; }
+
+  /* Detalle del entrenamiento */
+  .hero { position:relative; height:230px; margin:-14px -16px 14px; background:#222 center 25%/cover no-repeat; }
+  .hero::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 30%, rgba(0,0,0,.85)); }
+  .hero .in { position:absolute; left:16px; right:16px; bottom:14px; z-index:2; color:#fff; }
+  .hero .back { position:absolute; left:12px; top:12px; z-index:3; width:38px; height:38px; border-radius:50%; border:2px solid var(--ink); background:#fff; font-size:1.2rem; font-weight:800; }
+  .pill { display:inline-block; background:var(--accent); color:#fff; font-size:.68rem; font-weight:800; letter-spacing:1px; padding:3px 8px; border-radius:6px; text-transform:uppercase; }
+  .stats3 { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; }
+  .stats3 > div + div { border-left:1px solid var(--line); }
+  .stats3 b { display:block; font-size:1.5rem; }
+  .stats3 span { font-size:.7rem; font-weight:800; letter-spacing:1px; color:var(--muted); text-transform:uppercase; }
+  .block-head { display:flex; justify-content:space-between; margin:4px 0 8px; }
+  .block-head b { color:var(--accent); font-size:.8rem; letter-spacing:1.2px; text-transform:uppercase; }
+  .ex-row { display:flex; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  .ex-row:first-of-type { border-top:0; }
+  .ex-row .num { margin-left:auto; color:#999; font-weight:700; }
+  .ex-tech { margin:4px 0 0 76px; padding:8px 10px; background:#faf7f0; border-radius:8px; font-size:.85rem; }
+  .ex-tech ol { margin:0; padding-left:18px; }
+  .sticky-cta { position:sticky; bottom:92px; z-index:5; }
+
+  /* Bienvenida */
+  .ob { position:fixed; inset:0; z-index:60; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .ob-in { max-width:520px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:20px 18px 28px; padding-top:max(20px, env(safe-area-inset-top)); }
+  .ob-intro { position:fixed; inset:0; z-index:61; background:#111 center/cover no-repeat; display:flex; flex-direction:column; justify-content:flex-end; padding:28px 22px; padding-bottom:max(28px, env(safe-area-inset-bottom)); color:#fff; }
+  .ob-intro::before { content:''; position:absolute; inset:0; background:linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.85)); }
+  .ob-intro > * { position:relative; }
+  .ob-intro h1 { font-size:2rem; line-height:1.15; margin-bottom:14px; }
+  .ob-skip { position:absolute; right:18px; top:max(18px, env(safe-area-inset-top)); background:none; border:0; color:#fff; font-weight:700; }
+  .progress { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin:8px 0 18px; }
+  .progress i { height:4px; border-radius:2px; background:#ddd5c4; }
+  .progress i.on { background:var(--accent); }
+  .opt { display:flex; align-items:center; gap:12px; background:#fff; border:2px solid #ddd5c4; border-radius:14px; padding:12px; margin-bottom:10px; }
+  .opt .ic { width:36px; height:36px; flex:0 0 36px; border-radius:10px; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; font-weight:900; color:var(--accent); }
+  .opt .radio { margin-left:auto; width:22px; height:22px; border-radius:50%; border:2px solid #ccc; flex:0 0 22px; }
+  .opt.on { border-color:var(--accent); background:#fff3ec; }
+  .opt.on .radio { border-color:var(--accent); background:var(--accent); box-shadow:inset 0 0 0 3px #fff; }
+  .ob-foot { margin-top:auto; padding-top:16px; display:flex; gap:10px; }
+  .ob-foot .back { flex:0 0 52px; }
+  .ring { width:170px; height:170px; margin:40px auto 18px; position:relative; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2.4rem; color:var(--accent); }
+  .sum-row { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:.9rem; }
+  .sum-row:first-child { border-top:0; }
+  .sum-row b { text-align:right; }
+
+  /* Reproductor */
+  .player { position:fixed; inset:0; z-index:70; background:#0e0f16; color:#fff; overflow-y:auto; }
+  .player-in { max-width:560px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:16px; padding-top:max(16px, env(safe-area-inset-top)); padding-bottom:max(16px, env(safe-area-inset-bottom)); }
+  .p-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .p-top button { background:#22242f; color:#fff; border:0; border-radius:999px; padding:8px 12px; font-weight:700; }
+  .p-bar { height:4px; background:#2a2c38; border-radius:2px; margin:12px 0; overflow:hidden; }
+  .p-bar i { display:block; height:100%; background:var(--accent); width:0; }
+  .p-img { height:200px; border-radius:16px; background:#222 center 25%/cover no-repeat; border:2px solid #000; }
+  .p-phase { margin-top:14px; font-size:.8rem; font-weight:800; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+  .p-phase.rest { color:#5ad19a; }
+  .p-name { font-size:1.5rem; font-weight:800; margin:2px 0 4px; }
+  .p-time { font-family:'Bangers','Impact',sans-serif; font-size:5rem; line-height:1; text-align:center; margin:10px 0; }
+  .p-call { font-family:'Bangers','Impact',sans-serif; font-size:3rem; line-height:1.05; text-align:center; margin:24px 0 8px; color:var(--accent); min-height:3.2rem; }
+  .p-tech { background:#1a1c26; border-radius:12px; padding:10px 12px; font-size:.9rem; color:#cfd2dc; }
+  .p-tech ol { margin:0; padding-left:18px; }
+  .p-ctrl { margin-top:auto; padding-top:14px; display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:10px; }
+  .p-ctrl button { border:0; border-radius:14px; padding:14px 6px; font-weight:800; font-size:1rem; background:#22242f; color:#fff; }
+  .p-ctrl button.main { background:var(--accent); }
+  .p-survey { background:#fff6e0; color:#111; border-radius:14px; padding:14px; margin-top:12px; }
+  .p-survey label { color:#333; }
+
+  /* Progreso */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center; }
+  .stat b { display:block; font-size:1.4rem; color:var(--accent); }
+  .stat span { font-size:.7rem; font-weight:700; color:var(--muted); }
+  .zgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .zcell { border:2px solid var(--ink); border-radius:10px; padding:10px; }
+  .zcell span, .zcell small { display:block; font-size:.78rem; }
+  .zcell b { font-size:1.3rem; }
+  .list-row { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .list-row:first-child { border-top:0; }
+  .big { font-family:'Bangers','Impact',sans-serif; font-size:3rem; color:var(--accent); text-align:center; }
+  .filters { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px; }
+  .filters button { flex:0 0 auto; }
+  .lvl-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); }
+  .lvl-row:first-child { border-top:0; }
+  .lvl-dot { width:30px; height:30px; flex:0 0 30px; border-radius:50%; border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:800; background:#fff; }
+  .lvl-dot.cur { background:var(--accent); color:#fff; }
+  .lvl-dot.ok { background:var(--ok); }
+  .bar { height:8px; background:#eee6d6; border-radius:4px; overflow:hidden; margin-top:4px; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  .switch { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .switch:first-child { border-top:0; }
+  .toggle { width:50px; height:28px; border-radius:999px; border:2px solid var(--ink); background:#ddd; position:relative; flex:0 0 50px; }
+  .toggle::after { content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; border:2px solid var(--ink); transition:left .15s; }
+  .toggle.on { background:var(--ok); }
+  .toggle.on::after { left:22px; }
+  @media (max-width:420px) { .stats { grid-template-columns:repeat(2,1fr); } .zgrid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Entrenador de <span>Basketball</span></h1>
-  <div id="hud"></div>
-</header>
-<nav>
-  <button data-tab="inicio" class="active">Inicio</button>
-  <button data-tab="biblioteca">Ejercicios</button>
-  <button data-tab="rutina">Mi rutina</button>
-  <button data-tab="progreso">Progreso</button>
-</nav>
+
+<div class="topbar">
+  <div class="brand"><span class="ball"></span>Entrenador</div>
+  <div class="xp" id="hud"></div>
+</div>
 
 <main>
-  <!-- BIBLIOTECA -->
+  <!-- INICIO -->
   <section id="tab-inicio">
+    <div class="h1" id="homeHi">Bienvenido</div>
+    <div style="height:14px"></div>
+    <div class="section-title"><div><div class="h2">Hoy</div><div class="muted small">Tu entrenamiento y coaching de hoy</div></div></div>
     <div class="card">
-      <h2 id="homeHi">Hola</h2>
-      <div class="wk" id="weekStrip"></div>
+      <div class="eyebrow">Fundamentos de basquetbol</div>
+      <div class="media" id="homeProgram" style="cursor:pointer;margin-top:4px"><div class="h2" id="homeLevel"></div><span class="chev">›</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px"><span class="eyebrow" style="color:#777">Esta semana</span><span class="eyebrow" id="weekCount"></span></div>
+      <div class="week" id="weekStrip"></div>
+      <div class="seg"><button class="on" data-seg="train">Entrenamiento</button><button data-seg="coach">Coaching</button></div>
+      <div id="homeTrain"></div>
+      <div id="homeCoach" class="hidden"></div>
     </div>
-    <div class="card" id="todayCard"></div>
+    <div class="card" style="background:#fff6e0">
+      <div class="h2">Gratis y sin anuncios</div>
+      <div class="muted">Todo el programa, el coaching de voz y tus estadísticas, sin pagar y sin ver anuncios. Tus datos se guardan solo en tu teléfono.</div>
+    </div>
   </section>
 
-  <section id="tab-biblioteca" class="hidden">
+  <!-- ENTRENAR -->
+  <section id="tab-entrenar" class="hidden">
+    <div class="section-title"><div class="h2">Tu programa</div></div>
+    <div class="card" id="programCard"></div>
+
+    <div class="section-title"><div class="h2">Rutina rápida</div></div>
     <div class="card">
-      <img src="assets/character_360.webp" alt="Mateo, personaje de la app" style="float:right;width:120px;margin:0 0 8px 12px;border:3px solid #111;border-radius:6px;background:#fff">
-      <h2>Consejos</h2>
-      <div class="muted">1. Calienta 5 minutos antes de cualquier ejercicio.<br>2. Repite la misma rutina antes de cada serie de tiros.<br>3. Registra tus sesiones para ver tu progreso real, no el que sientes.<br>4. Empieza lento y sube la velocidad solo cuando la técnica salga limpia.</div>
+      <div class="muted">Arma un entrenamiento suelto, fuera del programa.</div>
+      <div class="row">
+        <div><label for="qTime">Tiempo</label><select id="qTime"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div>
+        <div><label for="qFocus">Enfoque</label><select id="qFocus"></select></div>
+      </div>
+      <label for="qPlace">Dónde</label>
+      <select id="qPlace"><option>Con aro</option><option>Sin aro (casa o calle)</option></select>
+      <button class="btn block" id="qBtn" style="margin-top:12px">Armar rutina</button>
     </div>
+
+    <div class="section-title"><div class="h2">Biblioteca de ejercicios</div></div>
     <div class="filters" id="fundFilters"></div>
-    <div class="card" id="exList"></div>
+    <div id="exList"></div>
   </section>
 
-  <!-- MI RUTINA -->
-  <section id="tab-rutina" class="hidden">
-    <div style="height:120px;border:3px solid #111;border-radius:6px;background:url('assets/gym_640.webp') center/cover;margin-bottom:14px;box-shadow:6px 6px 0 #111"></div>
-    <div class="card">
-      <h2>Mi perfil</h2>
-      <div class="row">
-        <div>
-          <label for="pfLevel">Nivel</label>
-          <select id="pfLevel">
-            <option>Principiante</option>
-            <option>Intermedio</option>
-            <option>Avanzado</option>
-          </select>
+  <!-- DETALLE DEL ENTRENAMIENTO -->
+  <section id="tab-detalle" class="hidden">
+    <div class="hero" id="dHero">
+      <button class="back" id="dBack" aria-label="Regresar">‹</button>
+      <div class="in"><span class="pill" id="dPill"></span><div class="h1" id="dTitle" style="margin-top:6px"></div><div class="small" id="dSub"></div></div>
+    </div>
+    <div class="card stats3" id="dStats"></div>
+    <div id="dBlocks"></div>
+    <div class="sticky-cta"><button class="btn block" id="dStart">▶ Empezar entrenamiento</button></div>
+  </section>
+
+  <!-- COACHING -->
+  <section id="tab-coaching" class="hidden">
+    <div class="h1">Coaching de voz</div>
+    <div class="muted" style="margin:4px 0 14px">Sube el volumen, deja el teléfono en el piso y sigue las órdenes del coach. No necesitas mirar la pantalla.</div>
+    <div id="coachList"></div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="tab-historial" class="hidden">
+    <div class="seg" style="margin-top:0"><button class="on" data-hseg="ses">Sesiones</button><button data-hseg="tiros">Tiros</button></div>
+    <div id="hSes">
+      <div class="card stats3" id="hStats"></div>
+      <div class="section-title"><div class="h2">Todas las sesiones</div></div>
+      <div class="card" id="histList"></div>
+    </div>
+    <div id="hTiros" class="hidden">
+      <div class="card">
+        <div class="h2" style="margin-bottom:10px">Resumen</div>
+        <div class="stats">
+          <div class="stat"><b id="sSessions">0</b><span>Registros</span></div>
+          <div class="stat"><b id="sPct">0%</b><span>Efectividad</span></div>
+          <div class="stat"><b id="sStreak">0</b><span>Días de racha</span></div>
+          <div class="stat"><b id="sLevel">1</b><span>Nivel</span></div>
         </div>
-        <div>
-          <label for="pfTime">Tiempo disponible</label>
-          <select id="pfTime">
-            <option value="15">15 minutos</option>
-            <option value="30">30 minutos</option>
-            <option value="45">45 minutos</option>
-            <option value="60">60 minutos</option>
-          </select>
-        </div>
+        <div style="margin-top:12px" id="badges"></div>
       </div>
-      <div class="row">
-        <div>
-          <label for="pfPlace">Dónde entrenas</label>
-          <select id="pfPlace">
-            <option>Con aro</option>
-            <option>Sin aro (casa o calle)</option>
-          </select>
-        </div>
-        <div>
-          <label for="pfFocus">Enfoque</label>
-          <select id="pfFocus"></select>
-        </div>
+      <div class="card">
+        <div class="h2">Fortalezas y debilidades</div>
+        <div id="strengths" style="margin-top:8px"></div>
       </div>
-      <button class="btn" id="saveProfile">Guardar perfil</button>
-      <div class="muted" id="profileMsg" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card">
-      <h2>Genera tu rutina</h2>
-      <div class="muted">Usa tu perfil para armar una rutina que quepa en tu tiempo.</div>
-      <button class="btn" id="genBtn">Generar rutina</button>
-    </div>
-
-    <div class="card">
-      <h2>Plan semanal</h2>
-      <div class="muted">Un plan de 7 días según tu enfoque. El domingo es de descanso.</div>
-      <button class="btn" id="planBtn">Generar plan semanal</button>
-      <div id="planList" style="margin-top:10px"></div>
-    </div>
-
-    <div class="card hidden" id="routineCard">
-      <h2 id="routineTitle"></h2>
-      <div id="routineList"></div>
-      <button class="btn ghost small" id="copyBtn" style="margin-top:12px">Copiar rutina</button>
-      <button class="btn small" id="startBtn" style="margin-top:12px">Empezar rutina</button>
-      <div id="sessionPanel" class="hidden" style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px"></div>
+      <div class="card">
+        <div class="h2">Mapa de calor por zona</div>
+        <div id="zoneStats" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="h2">Desafío de 1 minuto</div>
+        <div class="muted" id="bestTxt"></div>
+        <button class="btn" id="chStart" style="margin-top:10px">Empezar desafío</button>
+        <div id="chBox" class="hidden" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <div class="h2">Registrar tiros sueltos</div>
+        <div class="row">
+          <div><label for="pDate">Fecha</label><input type="date" id="pDate"></div>
+          <div><label for="pType">Tipo de tiro</label>
+            <select id="pType"><option>Tiro libre</option><option>Tiro de media distancia</option><option>Triple</option><option>Bandeja</option><option>Otro</option></select></div>
+        </div>
+        <label for="pZone">Zona de tiro</label>
+        <select id="pZone"><option>Bajo el aro</option><option>Línea de tiros libres</option><option>Media distancia izquierda</option><option>Media distancia centro</option><option>Media distancia derecha</option><option>Triple esquina izquierda</option><option>Triple de frente</option><option>Triple esquina derecha</option></select>
+        <div class="row">
+          <div><label for="pMade">Anotados</label><input type="number" id="pMade" min="0" value="0"></div>
+          <div><label for="pAtt">Intentados</label><input type="number" id="pAtt" min="1" value="10"></div>
+        </div>
+        <label for="pNotes">Notas (opcional)</label>
+        <textarea id="pNotes" placeholder="Ej. Me costó con la mano de apoyo"></textarea>
+        <button class="btn" id="saveBtn" style="margin-top:10px">Guardar</button>
+        <div class="muted" id="saveMsg" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="h2">Registros de tiro</div>
+        <div id="logList" style="margin-top:6px"></div>
+      </div>
     </div>
   </section>
 
-  <!-- MI PROGRESO -->
-  <section id="tab-progreso" class="hidden">
+  <!-- AJUSTES -->
+  <section id="tab-ajustes" class="hidden">
+    <div class="h1" style="margin-bottom:12px">Ajustes</div>
+    <div class="card" id="profileCard"></div>
     <div class="card">
-      <h2>Resumen</h2>
-      <div class="stats">
-        <div class="stat"><b id="sSessions">0</b><span>Sesiones</span></div>
-        <div class="stat"><b id="sPct">0%</b><span>Efectividad</span></div>
-        <div class="stat"><b id="sStreak">0</b><span>Días de racha</span></div>
-        <div class="stat"><b id="sLevel">1</b><span>Nivel</span></div>
-      </div>
-      <div style="margin-top:12px" id="badges"></div>
+      <div class="switch"><div><b>Voz del coach</b><div class="muted small">Te dice el ejercicio, la cuenta y los descansos</div></div><button class="toggle" id="tVoice" aria-label="Voz del coach"></button></div>
+      <div class="switch"><div><b>Probar la voz</b><div class="muted small">Revisa que se escuche en tu teléfono</div></div><button class="btn sm ghost" id="tTest">Probar</button></div>
+      <div class="switch"><div><b>Descanso entre ejercicios</b></div><select id="tRest" style="width:110px"><option value="5">5 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
+      <div class="switch"><div><b>Entrenamientos por semana</b></div><select id="tDays" style="width:110px"><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
     </div>
-
     <div class="card">
-      <h2>Desafío de 1 minuto</h2>
-      <div class="muted" id="bestTxt"></div>
-      <button class="btn" id="chStart">Empezar desafío</button>
-      <div id="chBox" class="hidden" style="margin-top:12px"></div>
-    </div>
-
-    <div class="card">
-      <h2>Registrar sesión de tiro</h2>
-      <div class="row">
-        <div>
-          <label for="pDate">Fecha</label>
-          <input type="date" id="pDate">
-        </div>
-        <div>
-          <label for="pType">Tipo de tiro</label>
-          <select id="pType">
-            <option>Tiro libre</option>
-            <option>Tiro de media distancia</option>
-            <option>Triple</option>
-            <option>Bandeja</option>
-            <option>Otro</option>
-          </select>
-        </div>
-      </div>
-      <label for="pZone">Zona de tiro</label>
-      <select id="pZone">
-        <option>Bajo el aro</option>
-        <option>Línea de tiros libres</option>
-        <option>Media distancia izquierda</option>
-        <option>Media distancia centro</option>
-        <option>Media distancia derecha</option>
-        <option>Triple esquina izquierda</option>
-        <option>Triple de frente</option>
-        <option>Triple esquina derecha</option>
-      </select>
-      <div class="row">
-        <div>
-          <label for="pMade">Tiros anotados</label>
-          <input type="number" id="pMade" min="0" value="0">
-        </div>
-        <div>
-          <label for="pAtt">Tiros intentados</label>
-          <input type="number" id="pAtt" min="1" value="10">
-        </div>
-      </div>
-      <label for="pNotes">Notas (opcional)</label>
-      <textarea id="pNotes" placeholder="Ej. Me costó trabajo con la mano de apoyo"></textarea>
-      <button class="btn" id="saveBtn">Guardar sesión</button>
-      <div class="muted" id="saveMsg" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card">
-      <h2>Mapa de calor por zona</h2>
-      <div id="zoneStats"></div>
-    </div>
-
-    <div class="card">
-      <h2>Fortalezas y debilidades</h2>
-      <div id="strengths"></div>
-    </div>
-
-    <div class="card">
-      <h2>Historial</h2>
-      <div id="logList"></div>
+      <div class="h2">Tus datos</div>
+      <div class="muted" style="margin:4px 0 10px">Todo se guarda en este teléfono. No hay cuenta, ni suscripción, ni cobros.</div>
+      <button class="btn ghost" id="tRedo">Volver a hacer la bienvenida</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost" id="tReset" style="color:#b3261e">Borrar todos mis datos</button>
+      <div class="muted small" id="tResetMsg" style="margin-top:6px"></div>
     </div>
   </section>
 </main>
 
+<nav class="tabs">
+  <button data-tab="inicio" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-tab="entrenar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M4 8l4-4M16 20l4-4M2 10l2-2M20 14l2-2"/></svg>Entrenar</button>
+  <button data-tab="coaching"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>Coaching</button>
+  <button data-tab="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Historial</button>
+  <button data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+
+<!-- Bienvenida: pantallas de presentación -->
+<div id="obIntro" class="ob-intro hidden">
+  <button class="ob-skip" id="introSkip">Saltar</button>
+  <h1 class="display" id="introText"></h1>
+  <div style="display:flex;gap:6px;margin-bottom:16px" id="introDots"></div>
+  <button class="btn block" id="introNext">Continuar →</button>
+</div>
+
+<!-- Bienvenida: preguntas -->
 <div id="onboard" class="ob hidden">
-  <div class="ob-card">
-    <div class="muted" id="obStep"></div>
-    <div class="ob-step" data-s="name" style="margin-top:8px">
-      <div class="ob-title">¿Cómo te llamas?</div>
-      <input id="obName" placeholder="Tu nombre">
+  <div class="ob-in">
+    <div class="eyebrow" id="obStepTxt"></div>
+    <div class="progress" id="obProg"></div>
+    <div id="obBody"></div>
+    <div class="muted small" id="obErr" style="color:#b3261e;margin-top:6px"></div>
+    <div class="ob-foot" id="obFoot">
+      <button class="btn ghost back" id="obBack" aria-label="Atrás">‹</button>
+      <button class="btn block" id="obNext">Continuar →</button>
     </div>
-    <div class="ob-step hidden" data-s="level">
-      <div class="ob-title">¿Qué tan seguido juegas?</div>
-      <div id="obLevel"></div>
-    </div>
-    <div class="ob-step hidden" data-s="pos">
-      <div class="ob-title">¿En qué posición juegas?</div>
-      <div id="obPos"></div>
-    </div>
-    <div class="ob-step hidden" data-s="focus">
-      <div class="ob-title">¿Qué quieres mejorar?</div>
-      <div id="obFocus"></div>
-    </div>
-    <div class="ob-step hidden" data-s="place">
-      <div class="ob-title">¿Dónde entrenas?</div>
-      <div id="obPlace"></div>
-      <label>Tiempo por día</label>
-      <select id="obTime">
-        <option value="15">15 minutos</option>
-        <option value="30">30 minutos</option>
-        <option value="45">45 minutos</option>
-        <option value="60">60 minutos</option>
-      </select>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn ghost small" id="obBack">Atrás</button>
-      <button class="btn small" id="obNext">Siguiente</button>
-    </div>
-    <button class="btn ghost small" id="obSkip" style="margin-top:10px;width:100%">Saltar bienvenida</button>
   </div>
 </div>
 
+<!-- Reproductor de entrenamiento y coaching -->
+<div id="player" class="player hidden"><div class="player-in" id="playerIn"></div></div>
+
 <script>
 (function () {
-  // ---------- Datos ----------
-  const FUNDAMENTOS = ["Tiro", "Bote", "Pase", "Defensa", "Pies y movilidad", "Acondicionamiento"];
-  const EXERCISES = [
-    { f: "Tiro", n: "Tiro libre en serie", l: "Principiante", min: 8, d: "Lanza 10 tiros libres, anota cuántos entran. Repite 3 series con 1 minuto de descanso." },
-    { f: "Tiro", n: "Tiro de 5 posiciones", l: "Principiante", min: 10, d: "Cinco puntos alrededor del aro, 5 tiros en cada uno. Mide el porcentaje por posición." },
-    { f: "Tiro", n: "Bandeja con ambas manos", l: "Principiante", min: 8, d: "Practica bandejas por ambos lados del aro, alternando la mano de cada lado. 3 series de 8 tiros." },
-    { f: "Tiro", n: "Tiro con mano de apoyo", l: "Intermedio", min: 10, d: "Coloca la mano de apoyo sin tocar el balón. Enfócate en la muñeca y la rotación." },
-    { f: "Tiro", n: "Tiro después de correr", l: "Intermedio", min: 12, d: "Corre 20 metros, para y tira. Simula la fatiga del partido." },
-    { f: "Tiro", n: "Tiro por zonas", l: "Intermedio", min: 12, d: "Tira 5 veces desde cada zona marcada (bajo el aro, media distancia y triple). Anota tu porcentaje por zona en el registro." },
-    { f: "Tiro", n: "Tiros libres tras sprint", l: "Intermedio", min: 8, d: "Corre en sitio 15 segundos a ritmo alto y tira 2 tiros libres. Repite 5 veces." },
-    { f: "Tiro", n: "Triples con contador", l: "Avanzado", min: 15, d: "Desde 5 puntos del perímetro, 5 triples seguidos. Si fallas, empiezas de nuevo." },
-    { f: "Bote", n: "Bote con cada mano", l: "Principiante", min: 6, d: "Bote estacionario 30 segundos con mano derecha, 30 con la izquierda. Mantén la vista al frente." },
-    { f: "Bote", n: "Cambios de mano entre piernas", l: "Intermedio", min: 8, d: "Bote alto y bajo, cambiando de mano entre las piernas. 3 series de 30 segundos." },
-    { f: "Bote", n: "Ocho en el suelo", l: "Intermedio", min: 8, d: "Dibuja un 8 entre las piernas de forma continua. Aumenta la velocidad poco a poco." },
-    { f: "Bote", n: "Zigzag con cambio de dirección", l: "Avanzado", min: 10, d: "Conos o marcas en línea, cambia de mano en cada punto manteniendo el control." },
-    { f: "Pase", n: "Pase contra pared", l: "Principiante", min: 6, d: "Pases de pecho y de rebote contra una pared a 2 metros. Cuenta cuántos atrapas seguidos." },
-    { f: "Pase", n: "Pase con giro", l: "Intermedio", min: 8, d: "Recibe, gira hacia un lado y pasa al frente. Practica ambos lados." },
-    { f: "Pase", n: "Pase de no mirar", l: "Avanzado", min: 10, d: "Pasa mirando a un lado y finge la vista al otro. Ideal con un compañero o pared." },
-    { f: "Defensa", n: "Postura defensiva", l: "Principiante", min: 6, d: "Mantén la postura baja con rodillas flexionadas 45 segundos, 3 veces. Brazos activos." },
-    { f: "Defensa", n: "Deslizamientos laterales", l: "Principiante", min: 8, d: "Desplázate de lado a lado entre dos líneas sin cruzar los pies. 30 segundos por lado." },
-    { f: "Defensa", n: "Closeout", l: "Intermedio", min: 8, d: "Corre rápido hacia un tirador imaginario, frena a 1 paso y levanta la mano." },
-    { f: "Defensa", n: "Defensa 1 contra 1 con sombra", l: "Avanzado", min: 12, d: "Un compañero se mueve con el balón; tú lo sigues sin cruzar las piernas." },
-    { f: "Pies y movilidad", n: "Escalera de agilidad", l: "Principiante", min: 6, d: "Pasos rápidos dentro de una escalera o marcas en el piso. 3 series de 20 segundos." },
-    { f: "Pies y movilidad", n: "Pivote y pivote de reversa", l: "Intermedio", min: 6, d: "Pivotea sobre un pie: frontal, reverso y con cambio de dirección. Mantén el control del cuerpo." },
-    { f: "Pies y movilidad", n: "Salto con parada en dos tiempos", l: "Intermedio", min: 8, d: "Corre, frena en dos pasos y cae con las rodillas flexionadas. Repite 10 veces." },
-    { f: "Acondicionamiento", n: "Sprints de 20 metros", l: "Principiante", min: 8, d: "6 sprints de ida y vuelta con 30 segundos de descanso." },
-    { f: "Acondicionamiento", n: "Intervalos 30-30", l: "Intermedio", min: 10, d: "30 segundos a ritmo alto y 30 caminando, durante 8 minutos." },
-    { f: "Acondicionamiento", n: "Suicidios", l: "Avanzado", min: 12, d: "Líneas de cancha: toca cada línea y regresa. 5 repeticiones con descanso de 1 minuto." }
-  ];
-  // Imagen de cada fundamento (estilo anime, personaje original)
-  const FUND_IMG = {
-    "Tiro": "assets/fund-tiro.webp",
-    "Bote": "assets/fund-bote.webp",
-    "Pase": "assets/character_360.webp",
-    "Defensa": "assets/fund-defensa.webp",
-    "Pies y movilidad": "assets/fund-pies.webp",
-    "Acondicionamiento": "assets/fund-acond.webp"
-  };
-  const LEVELS = ["Principiante", "Intermedio", "Avanzado"];
-  const FOCUS_OPTIONS = ["Entrenamiento completo", ...FUNDAMENTOS];
-
-  // ---------- Almacenamiento (con respaldo en memoria) ----------
-  const mem = {};
-  const store = {
-    get(k, d) {
-      try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }
-      catch (e) { return k in mem ? mem[k] : d; }
-    },
-    set(k, v) {
-      mem[k] = v;
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
-    }
-  };
-
-  let log = store.get("bbLog", []);
-  let done = store.get("bbDone", []);
-  let best = store.get("bbBest", 0);
-  let profile = store.get("bbProfile", { level: "Intermedio", time: 30, place: "Con aro", focus: "Entrenamiento completo" });
-
-  // ---------- Utilidades ----------
+  "use strict";
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const dkey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const todayKey = () => dkey(new Date());
-  const fmtTime = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fmt = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const fmtDur = (s) => s >= 60 ? Math.round(s / 60) + " min" : s + "s";
 
-  // ---------- Racha, XP, niveles e insignias ----------
-  function activeDays() { return new Set([...log.map(x => x.date), ...done.map(x => x.date)]); }
+  // ---------- Almacenamiento con respaldo en memoria ----------
+  const mem = {};
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } },
+    set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  // ---------- Datos ----------
+  const FUNDAMENTOS = ["Tiro", "Bote", "Pase", "Defensa", "Pies y movilidad", "Acondicionamiento"];
+  const IMG = {
+    "Tiro": "assets/fund-tiro.webp", "Bote": "assets/fund-bote.webp", "Pase": "assets/character_360.webp",
+    "Defensa": "assets/fund-defensa.webp", "Pies y movilidad": "assets/fund-pies.webp", "Acondicionamiento": "assets/fund-acond.webp",
+    "Calentamiento": "assets/gym_640.webp", "Enfriamiento": "assets/court_640.webp"
+  };
+  const LEVEL_NAMES = ["Recién empezando", "En desarrollo", "Competitivo", "Selección", "Élite"];
+  const DIFF = ["Principiante", "Intermedio", "Avanzado"];
+
+  const WARMUP = [
+    { f: "Calentamiento", n: "Marcha con pierna recta", s: 30, t: ["Patea al frente con la pierna estirada", "Toca la punta con la mano contraria", "Camina a ritmo cómodo"] },
+    { f: "Calentamiento", n: "Balanceo lateral de piernas", s: 30, t: ["Apóyate en una pared", "Balancea la pierna de lado a lado", "Cambia de pierna a la mitad"] },
+    { f: "Calentamiento", n: "Rodillas al pecho caminando", s: 30, t: ["Abraza la rodilla hacia el pecho", "Sube a puntas con la otra pierna", "Alterna en cada paso"] },
+    { f: "Calentamiento", n: "Talones y puntas", s: 30, t: ["Camina 5 pasos en talones", "Luego 5 pasos en puntas", "Repite sin parar"] },
+    { f: "Calentamiento", n: "Círculos de brazos y cadera", s: 30, t: ["10 círculos de brazos al frente y 10 atrás", "Luego círculos de cadera", "Movimientos amplios y suaves"] },
+    { f: "Calentamiento", n: "Saltos suaves en sitio", s: 30, t: ["Saltitos cortos en las puntas", "Rodillas ligeramente flexionadas", "Respira por la nariz"] }
+  ];
+  const COOLDOWN = [
+    { f: "Enfriamiento", n: "Estiramiento de isquiotibiales", s: 40, t: ["Pierna estirada sobre un escalón", "Inclínate con la espalda recta", "20 s por pierna"] },
+    { f: "Enfriamiento", n: "Estiramiento de cuádriceps", s: 40, t: ["Toma el pie y llévalo al glúteo", "Rodillas juntas", "20 s por pierna"] },
+    { f: "Enfriamiento", n: "Respiración y espalda", s: 40, t: ["Brazos arriba, estírate al techo", "Baja despacio a tocar el piso", "Respira lento"] }
+  ];
+  const DRILLS = [
+    { f: "Tiro", n: "Tiro libre en serie", l: "Principiante", min: 8, hoop: 1, d: "Series de 10 tiros libres. Anota cuántos entran.", t: ["Pies a la anchura de hombros, apuntando al aro", "Misma rutina antes de cada tiro: 2 botes y respira", "Codo bajo el balón y termina con la muñeca relajada"] },
+    { f: "Tiro", n: "Tiro de 5 posiciones", l: "Principiante", min: 10, hoop: 1, d: "Cinco puntos alrededor del aro, 5 tiros en cada uno.", t: ["Esquina, ala, frente, ala y esquina", "Recoge tu rebote y regresa rápido", "Fíjate qué posición te sale mejor"] },
+    { f: "Tiro", n: "Bandeja con ambas manos", l: "Principiante", min: 8, hoop: 1, d: "Bandejas por los dos lados del aro.", t: ["Lado derecho: pie derecho, izquierdo y sube con la mano derecha", "Lado izquierdo: al revés y con la mano izquierda", "Apunta al cuadro del tablero"] },
+    { f: "Tiro", n: "Tiro de forma acostado", l: "Principiante", min: 5, hoop: 0, d: "Acostado boca arriba, lanza el balón hacia arriba con una mano.", t: ["Codo apuntando al techo", "Suelta con la muñeca y atrapa el balón", "Busca que suba recto y con giro hacia atrás"] },
+    { f: "Tiro", n: "Tiro de forma contra pared", l: "Principiante", min: 6, hoop: 0, d: "A 2 metros de una pared, tira a una marca alta.", t: ["Marca un punto a la altura del aro", "Pies, rodilla y codo en la misma línea", "Deja la mano arriba al terminar"] },
+    { f: "Tiro", n: "Tiro con mano de apoyo", l: "Intermedio", min: 10, hoop: 1, d: "Tiros cortos cuidando que la mano de apoyo no empuje.", t: ["La mano de apoyo solo guía", "El pulgar de apoyo no toca el balón al soltar", "Revisa que el balón gire hacia atrás"] },
+    { f: "Tiro", n: "Tiro después de correr", l: "Intermedio", min: 12, hoop: 1, d: "Corre, frena y tira. Simula el cansancio del partido.", t: ["Corre a una marca y frena en dos tiempos", "Sube el balón directo al bolsillo de tiro", "Tira con las piernas, no solo con los brazos"] },
+    { f: "Tiro", n: "Tiro por zonas", l: "Intermedio", min: 12, hoop: 1, d: "5 tiros desde cada zona: bajo el aro, media distancia y triple.", t: ["Empieza cerca y aléjate", "No cambies la mecánica al alejarte", "Anota tu porcentaje por zona"] },
+    { f: "Tiro", n: "Tiros libres tras sprint", l: "Intermedio", min: 8, hoop: 1, d: "15 s de carrera en sitio y 2 tiros libres. Repite.", t: ["Corre fuerte de verdad", "Respira dos veces antes de tirar", "Misma rutina aunque estés cansado"] },
+    { f: "Tiro", n: "Triples con contador", l: "Avanzado", min: 15, hoop: 1, d: "5 triples seguidos desde 5 puntos. Si fallas, empiezas de nuevo.", t: ["Pies listos antes de recibir", "Mismo salto en cada tiro", "Si fallas dos seguidos, acércate un paso"] },
+    { f: "Bote", n: "Bote con cada mano", l: "Principiante", min: 6, d: "30 s con la derecha y 30 s con la izquierda.", t: ["Bote a la altura de la cintura", "Usa las yemas, no la palma", "Vista al frente, no al balón"] },
+    { f: "Bote", n: "Bote con ojos arriba", l: "Principiante", min: 5, d: "Bota mientras cuentas en voz alta objetos que ves enfrente.", t: ["No bajes la mirada", "Bote firme y bajo", "Cambia de mano cada 10 botes"] },
+    { f: "Bote", n: "Cambios de mano entre piernas", l: "Intermedio", min: 8, d: "Bote alto y bajo, cambiando entre las piernas.", t: ["Piernas abiertas y rodillas flexionadas", "Bote fuerte y bajo al pasar", "Primero lento, luego rápido"] },
+    { f: "Bote", n: "Ocho en el suelo", l: "Intermedio", min: 8, d: "Dibuja un 8 entre las piernas sin parar.", t: ["Bote muy bajo, a la altura de la rodilla", "Cambia de mano detrás de cada pierna", "Sube la velocidad poco a poco"] },
+    { f: "Bote", n: "Zigzag con cambio de dirección", l: "Avanzado", min: 10, d: "Marcas en zigzag; cambia de mano en cada una.", t: ["Protege el balón con el cuerpo", "Explota al salir del cambio", "Haz cruce, entre piernas y por detrás"] },
+    { f: "Pase", n: "Pase contra pared", l: "Principiante", min: 6, d: "Pases de pecho y de rebote contra una pared a 2 metros.", t: ["Pulgares hacia abajo al soltar", "Paso al frente en cada pase", "Cuenta cuántos atrapas seguidos"] },
+    { f: "Pase", n: "Pase a una mano contra pared", l: "Intermedio", min: 6, d: "Pases con una mano a una marca de la pared.", t: ["Paso con el pie del mismo lado", "Empuja con la muñeca", "Alterna mano derecha e izquierda"] },
+    { f: "Pase", n: "Pase con giro", l: "Intermedio", min: 8, d: "Recibe, gira hacia un lado y pasa al frente.", t: ["Pivote sobre el pie de atrás", "Balón protegido en el giro", "Practica los dos lados"] },
+    { f: "Pase", n: "Pase de no mirar", l: "Avanzado", min: 10, d: "Mira a un lado y pasa al otro, contra la pared.", t: ["Engaña con la cabeza y los ojos", "Pase rápido, sin preparar", "Apunta siempre a la misma marca"] },
+    { f: "Defensa", n: "Postura defensiva", l: "Principiante", min: 6, d: "Postura baja 45 s, 3 veces, con brazos activos.", t: ["Pies más abiertos que los hombros", "Espalda recta y glúteos abajo", "Manos activas, una arriba y una abajo"] },
+    { f: "Defensa", n: "Deslizamientos laterales", l: "Principiante", min: 8, d: "De lado a lado entre dos líneas sin cruzar los pies.", t: ["Empuja con el pie de atrás", "Los pies nunca se juntan", "No subas la cadera"] },
+    { f: "Defensa", n: "Closeout", l: "Intermedio", min: 8, d: "Corre hacia un tirador imaginario, frena a un paso y levanta la mano.", t: ["Corre los primeros pasos y frena con pasos cortos", "Mano arriba al tirador", "Llega equilibrado, sin brincar"] },
+    { f: "Defensa", n: "Defensa con espejo", l: "Avanzado", min: 10, d: "Desplázate siguiendo cambios de dirección: izquierda, derecha, atrás.", t: ["Imagina a un atacante enfrente", "Reacciona rápido sin cruzar los pies", "Recupera la postura en cada cambio"] },
+    { f: "Pies y movilidad", n: "Escalera de agilidad", l: "Principiante", min: 6, d: "Pasos rápidos dentro de una escalera o marcas en el piso.", t: ["En las puntas", "Brazos ayudan al ritmo", "Primero limpio, luego rápido"] },
+    { f: "Pies y movilidad", n: "Pivote y pivote de reversa", l: "Intermedio", min: 6, d: "Pivote frontal, de reversa y con cambio de dirección.", t: ["El pie de pivote no se despega", "Balón protegido a la altura del pecho", "Termina en triple amenaza"] },
+    { f: "Pies y movilidad", n: "Paso de arranque", l: "Intermedio", min: 6, d: "Desde triple amenaza, amaga con un paso y arranca.", t: ["Paso corto y rápido", "Cabeza y hombros venden el amago", "Arranca bajo y con el balón protegido"] },
+    { f: "Pies y movilidad", n: "Salto con parada en dos tiempos", l: "Intermedio", min: 8, d: "Corre, frena en dos pasos y cae con rodillas flexionadas.", t: ["Frena con el pie de adentro primero", "Rodillas sobre los pies, no hacia adentro", "Quédate equilibrado 1 segundo"] },
+    { f: "Acondicionamiento", n: "Saltos en sitio", l: "Principiante", min: 5, d: "Saltos de cuerda o en sitio a ritmo constante.", t: ["Saltos cortos en las puntas", "Brazos relajados", "30 s rápido y 30 s suave"] },
+    { f: "Acondicionamiento", n: "Sprints de 20 metros", l: "Principiante", min: 8, d: "6 sprints de ida y vuelta con 30 s de descanso.", t: ["Sal agachado y explota", "Toca la línea con la mano", "Camina en el descanso"] },
+    { f: "Acondicionamiento", n: "Intervalos 30-30", l: "Intermedio", min: 10, d: "30 s a ritmo alto y 30 s caminando.", t: ["Ritmo alto de verdad", "Camina, no te detengas", "Cuenta las repeticiones"] },
+    { f: "Acondicionamiento", n: "Suicidios", l: "Avanzado", min: 12, d: "Toca cada línea de la cancha y regresa. 5 repeticiones.", t: ["Agáchate para tocar cada línea", "Cambio de dirección con pasos cortos", "1 minuto de descanso entre repeticiones"] }
+  ];
+  const ALL_EX = WARMUP.concat(COOLDOWN, DRILLS);
+  const findEx = (n) => ALL_EX.find(e => e.n === n);
+
+  const GAPS = [["Fallo tiros abiertos", "Tiro"], ["Mi mano débil", "Bote"], ["Pierdo el balón bajo presión", "Bote"], ["Me canso rápido", "Acondicionamiento"], ["Lento en defensa", "Defensa"], ["Mis pases no llegan", "Pase"], ["Me falta explosividad", "Pies y movilidad"]];
+  const EXPERIENCE = [["Principiante", "Apenas empiezas", 1], ["Recreativo", "Juegas de vez en cuando", 1], ["Competitivo", "Entrenas varias veces a la semana", 2], ["Selección", "Juegas en equipo escolar o liga", 3], ["Élite", "Nivel profesional o universitario", 4]];
+  const POSITIONS = [["Base", "Organiza el juego"], ["Escolta", "Tirador de perímetro"], ["Alero", "Jugador de dos vías"], ["Ala-pívot", "Juego físico cerca del aro"], ["Pívot", "Protege el aro y finaliza"]];
+  const STARTS = [["Programa completo", "Tu plan semanal guiado", "inicio"], ["Rutina rápida", "Un entrenamiento suelto", "entrenar"], ["Coaching de voz", "Sesiones solo con audio", "coaching"], ["Medir mis tiros", "Registro y desafío de 1 minuto", "historial"]];
+
+  const COACH = [
+    { id: "bote", n: "Bote reactivo", f: "Bote", min: 5, d: "El coach te grita el movimiento y tú lo haces sin parar de botar.", calls: ["Mano derecha", "Mano izquierda", "Cruce", "Entre piernas", "Por detrás", "Bote bajo", "Bote alto", "Amago", "Dos cruces rápidos"], gap: [3, 5] },
+    { id: "defensa", n: "Defensa reactiva", f: "Defensa", min: 4, d: "Desplázate a donde te indique. Postura baja todo el tiempo.", calls: ["Izquierda", "Derecha", "Atrás", "Closeout", "Mano arriba", "Postura baja", "Corta el paso"], gap: [2, 4] },
+    { id: "tiro", n: "Tiro con ritmo", f: "Tiro", min: 6, d: "Un tiro cada vez que te lo pida, cambiando de posición. Al final registras cuántos entraron.", calls: ["Tira desde la esquina derecha", "Tira desde el ala derecha", "Tira de frente", "Tira desde el ala izquierda", "Tira desde la esquina izquierda", "Tiro libre"], gap: [12, 15], survey: 1, hoop: 1 },
+    { id: "intervalos", n: "Intervalos 30-30", f: "Acondicionamiento", min: 8, d: "30 segundos a tope y 30 caminando. La voz te marca los cambios.", mode: "intervals" },
+    { id: "pies", n: "Pies rápidos", f: "Pies y movilidad", min: 4, d: "Movimientos cortos de pies al ritmo de la voz.", calls: ["Pies rápidos", "Salto", "Pivote derecha", "Pivote izquierda", "Paso de arranque", "Para en dos tiempos"], gap: [3, 5] }
+  ];
+
+  // ---------- Estado ----------
+  let log = store.get("bbLog", []);           // registros de tiro
+  let done = store.get("bbDone", []);         // rutinas completadas (versión anterior)
+  let history = store.get("bbHistory", []);   // sesiones completadas
+  let best = store.get("bbBest", 0);
+  let profile = store.get("bbProfile", {});
+  let settings = Object.assign({ voice: true, rest: 10 }, store.get("bbSettings", {}));
+  let program = store.get("bbProgram", null);
+
+  function defaults() {
+    profile = Object.assign({ name: "", exp: "Recreativo", pos: "Base", focus: ["Tiro", "Bote"], gaps: [], place: "Con aro", time: 30, days: 3, start: "inicio" }, profile);
+    if (!Array.isArray(profile.focus)) profile.focus = profile.focus && FUNDAMENTOS.includes(profile.focus) ? [profile.focus] : ["Tiro", "Bote"];
+    if (!Array.isArray(profile.gaps)) profile.gaps = [];
+    if (!program) program = { level: startLevel(), week: 1, n: 1 };
+  }
+  function startLevel() { const e = EXPERIENCE.find(x => x[0] === profile.exp); return e ? e[2] : 1; }
+
+  // ---------- Generador de entrenamientos ----------
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { let a = hash(seed); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // opts: { level, time, place, focus[], gaps[], seed, only (nombre de ejercicio) }
+  function buildWorkout(opts) {
+    const r = rng(opts.seed || String(Date.now()));
+    const rest = settings.rest;
+    const maxDiff = opts.level <= 1 ? 1 : opts.level === 2 ? 2 : 3;
+    const allowed = DIFF.slice(0, maxDiff);
+    const noHoop = String(opts.place || "").startsWith("Sin aro");
+    let pool = DRILLS.filter(e => allowed.includes(e.l) && !(noHoop && e.hoop));
+    const steps = [];
+    const warm = shuffle(WARMUP, r).slice(0, opts.time <= 15 ? 3 : 4);
+    warm.forEach(e => steps.push({ n: e.n, f: e.f, work: e.s, rest: rest }));
+    const cool = shuffle(COOLDOWN, r).slice(0, 2);
+    const fixed = warm.reduce((s, e) => s + e.s + rest, 0) + cool.reduce((s, e) => s + e.s + rest, 0);
+    let budget = opts.time * 60 - fixed;
+    const cap = Math.max(4, Math.round(opts.time / 4)) * 60;
+    const drills = [];
+    if (opts.only) {
+      const e = findEx(opts.only);
+      if (e) drills.push({ n: e.n, f: e.f, work: Math.min(e.min * 60, Math.max(cap, 300)), rest: rest });
+    } else {
+      const weights = {};
+      FUNDAMENTOS.forEach(f => weights[f] = 0);
+      (opts.focus && opts.focus.length ? opts.focus : FUNDAMENTOS).forEach(f => weights[f] += 2);
+      (opts.gaps || []).forEach(g => { const m = GAPS.find(x => x[0] === g); if (m) weights[m[1]] += 2; });
+      let funds = FUNDAMENTOS.filter(f => weights[f] > 0 && pool.some(e => e.f === f));
+      if (!funds.length) funds = FUNDAMENTOS.filter(f => pool.some(e => e.f === f));
+      // ordena por peso con algo de variación
+      funds = funds.map(f => [f, weights[f] + r() * 2]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      const nf = opts.time <= 15 ? 1 : opts.time <= 30 ? 2 : 3;
+      const chosen = funds.slice(0, nf);
+      const queues = chosen.map(f => shuffle(pool.filter(e => e.f === f), r));
+      let added = true;
+      while (added) {
+        added = false;
+        queues.forEach(q => {
+          while (q.length) {
+            const e = q.shift();
+            const w = Math.min(e.min * 60, cap);
+            if (w + rest <= budget) { drills.push({ n: e.n, f: e.f, work: w, rest: rest }); budget -= w + rest; added = true; break; }
+          }
+        });
+      }
+      // agrupa por fundamento en el orden elegido
+      drills.sort((a, b) => chosen.indexOf(a.f) - chosen.indexOf(b.f));
+    }
+    drills.forEach(d => steps.push(d));
+    cool.forEach(e => steps.push({ n: e.n, f: e.f, work: e.s, rest: rest }));
+    steps[steps.length - 1].rest = 0;
+    const total = steps.reduce((s, x) => s + x.work + x.rest, 0);
+    const main = (drills[0] && drills[0].f) || "Calentamiento";
+    return { steps, total, main };
+  }
+
+  function programWorkout(p) {
+    const k = (p.week - 1) * profile.days + p.n;
+    const w = buildWorkout({ level: p.level, time: profile.time, place: profile.place, focus: profile.focus, gaps: profile.gaps, seed: [p.level, p.week, p.n, profile.focus.join(","), profile.place, profile.time].join("|") });
+    w.title = "Entrenamiento " + k;
+    w.sub = "Semana " + p.week;
+    w.pill = "Nivel " + p.level + " · " + LEVEL_NAMES[p.level - 1];
+    w.kind = "programa";
+    return w;
+  }
+  function advanceProgram() {
+    program.n++;
+    if (program.n > profile.days) { program.n = 1; program.week++; }
+    if (program.week > 4) { program.week = 1; program.level = Math.min(5, program.level + 1); }
+    store.set("bbProgram", program);
+  }
+
+  // ---------- Racha, XP e insignias ----------
+  function activeDays() { return new Set([...log.map(x => x.date), ...done.map(x => x.date), ...history.map(x => x.date)]); }
   function streak() {
-    const days = activeDays();
-    const d = new Date();
+    const days = activeDays(); const d = new Date();
     if (!days.has(dkey(d))) d.setDate(d.getDate() - 1);
-    let n = 0;
-    while (days.has(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
+    let n = 0; while (days.has(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
   function stats() {
-    const made = log.reduce((s, x) => s + x.made, 0);
-    const att = log.reduce((s, x) => s + x.att, 0);
-    const xp = log.length * 10 + done.length * 20;
-    return {
-      made, att, pct: att ? Math.round(made / att * 100) : 0,
-      xp, level: Math.floor(xp / 100) + 1, streak: streak(),
-      sessions: log.length, routines: done.length, totalAtt: att
-    };
+    const made = log.reduce((s, x) => s + x.made, 0), att = log.reduce((s, x) => s + x.att, 0);
+    const trains = history.filter(h => h.kind !== "coaching").length + done.length;
+    const coach = history.filter(h => h.kind === "coaching").length;
+    const xp = log.length * 10 + trains * 20 + coach * 15;
+    return { made, att, pct: att ? Math.round(made / att * 100) : 0, xp, level: Math.floor(xp / 100) + 1, streak: streak(), sessions: log.length, trains, coach, totalAtt: att };
   }
   function badges(s) {
-    return [
-      ["Primera sesión", s.sessions >= 1],
-      ["Primera rutina", s.routines >= 1],
-      ["3 días seguidos", s.streak >= 3],
-      ["7 días seguidos", s.streak >= 7],
-      ["100 tiros", s.totalAtt >= 100],
-      ["Nivel 3", s.level >= 3]
-    ];
+    return [["Primer registro", s.sessions >= 1], ["Primer entrenamiento", s.trains >= 1], ["Primer coaching", s.coach >= 1], ["3 días seguidos", s.streak >= 3], ["7 días seguidos", s.streak >= 7], ["100 tiros", s.totalAtt >= 100], ["Nivel 3", s.level >= 3]];
   }
-  function renderHud() {
-    const s = stats();
-    $("hud").textContent = "Nivel " + s.level + " · Racha: " + s.streak + (s.streak === 1 ? " día" : " días") + " · " + s.xp + " XP";
+  function renderHud() { const s = stats(); $("hud").textContent = "Nv " + s.level + " · " + s.streak + "🔥 · " + s.xp + " XP"; }
+
+  // ---------- Voz ----------
+  let voiceEs = null;
+  function pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices();
+      voiceEs = vs.find(v => /es[-_]MX/i.test(v.lang)) || vs.find(v => /es[-_]US/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
+    } catch (e) { voiceEs = null; }
+  }
+  try { if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } } catch (e) {}
+  function say(text) {
+    if (!settings.voice) return;
+    try {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-MX"; if (voiceEs) u.voice = voiceEs; u.rate = 1.05;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen");
+      if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) {}
   }
 
-  // ---------- Pestañas ----------
+  // ---------- Navegación ----------
+  let lastTab = "inicio";
   function showTab(name) {
-    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-    ["inicio", "biblioteca", "rutina", "progreso"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
-    if (name === "progreso") renderProgress();
+    ["inicio", "entrenar", "detalle", "coaching", "historial", "ajustes"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name || (name === "detalle" && b.dataset.tab === lastTab)));
+    if (name !== "detalle") lastTab = name;
     if (name === "inicio") renderHome();
+    if (name === "entrenar") renderTrain();
+    if (name === "coaching") renderCoachList();
+    if (name === "historial") renderHistory();
+    if (name === "ajustes") renderSettings();
+    window.scrollTo(0, 0);
   }
-  document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => showTab(btn.dataset.tab)));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
-  // ---------- Biblioteca ----------
+  // ---------- Inicio ----------
+  function weekDoneDays() {
+    const now = new Date(); const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7)); monday.setHours(0, 0, 0, 0);
+    const set = new Set();
+    history.forEach(h => { const d = new Date(h.date + "T12:00:00"); if (d >= monday) set.add((d.getDay() + 6) % 7); });
+    return set;
+  }
+  function renderHome() {
+    $("homeHi").textContent = profile.name ? "Bienvenido de nuevo, " + profile.name : "Bienvenido";
+    $("homeLevel").textContent = "Nivel " + program.level + " · " + LEVEL_NAMES[program.level - 1];
+    const doneDays = weekDoneDays(); const ti = (new Date().getDay() + 6) % 7;
+    $("weekStrip").innerHTML = ["L", "M", "M", "J", "V", "S", "D"].map((d, i) => '<div class="' + (doneDays.has(i) ? "done " : "") + (i === ti ? "today" : "") + '">' + d + "</div>").join("");
+    $("weekCount").textContent = Math.min(doneDays.size, profile.days) + " de " + profile.days + " hechos";
+    const w = programWorkout(program);
+    $("homeTrain").innerHTML = '<div class="media"><div class="thumb lg" style="background-image:url(\'' + IMG[w.main] + '\')"></div><div><b>' + esc(w.title) + '</b><div class="muted">' + esc(w.sub) + " · " + w.steps.length + " ejercicios · ~" + Math.round(w.total / 60) + ' min</div></div></div>' +
+      '<button class="btn block" id="homeStart" style="margin-top:12px">▶ Empezar entrenamiento</button>';
+    $("homeStart").onclick = () => openDetail(w);
+    $("homeCoach").innerHTML = COACH.slice(0, 2).map(c => coachRow(c)).join("") + '<button class="btn ghost block" id="homeAllCoach" style="margin-top:8px">Ver todas las sesiones</button>';
+    bindCoachRows($("homeCoach"));
+    $("homeAllCoach").onclick = () => showTab("coaching");
+  }
+  document.querySelectorAll("[data-seg]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-seg]").forEach(x => x.classList.toggle("on", x === b));
+    $("homeTrain").classList.toggle("hidden", b.dataset.seg !== "train");
+    $("homeCoach").classList.toggle("hidden", b.dataset.seg !== "coach");
+  }));
+  $("homeProgram").addEventListener("click", () => showTab("entrenar"));
+
+  // ---------- Entrenar ----------
+  function renderTrain() {
+    const pct = Math.round(((program.week - 1) * profile.days + program.n - 1) / (4 * profile.days) * 100);
+    $("programCard").innerHTML = '<div class="banner" style="background-image:url(\'assets/court_640.webp\')"><span class="tag">Programa</span></div>' +
+      '<div class="h2">Fundamentos de basquetbol</div><div class="muted">5 niveles · 4 semanas por nivel · ' + profile.days + ' entrenamientos por semana</div>' +
+      '<div style="margin-top:10px">' + LEVEL_NAMES.map((n, i) => {
+        const lv = i + 1; const cls = lv < program.level ? "ok" : lv === program.level ? "cur" : "";
+        return '<div class="lvl-row"><div class="lvl-dot ' + cls + '">' + (lv < program.level ? "✓" : lv) + '</div><div style="flex:1"><b>Nivel ' + lv + " · " + n + "</b>" +
+          (lv === program.level ? '<div class="muted small">Semana ' + program.week + " de 4</div><div class=\"bar\"><i style=\"width:" + pct + '%"></i></div>' : "") + "</div></div>";
+      }).join("") + "</div>" +
+      '<button class="btn block" id="progGo" style="margin-top:12px">Continuar programa</button>';
+    $("progGo").onclick = () => openDetail(programWorkout(program));
+    renderFilters(); renderExercises();
+  }
+  FUNDAMENTOS.forEach(f => { const o = document.createElement("option"); o.textContent = f; $("qFocus").appendChild(o); });
+  (function () { const o = document.createElement("option"); o.textContent = "Entrenamiento completo"; $("qFocus").insertBefore(o, $("qFocus").firstChild); $("qFocus").value = "Entrenamiento completo"; })();
+  $("qBtn").addEventListener("click", () => {
+    const f = $("qFocus").value, t = parseInt($("qTime").value, 10) || 30, place = $("qPlace").value;
+    const w = buildWorkout({ level: program.level, time: t, place: place, focus: f === "Entrenamiento completo" ? FUNDAMENTOS : [f], gaps: profile.gaps, seed: "rapida|" + Date.now() });
+    w.title = "Rutina rápida"; w.sub = f + " · " + place; w.pill = t + " minutos"; w.kind = "rapida";
+    openDetail(w);
+  });
   let currentFund = "Todos";
   function renderFilters() {
-    const wrap = $("fundFilters");
-    wrap.innerHTML = "";
-    ["Todos", ...FUNDAMENTOS].forEach(f => {
-      const b = document.createElement("button");
-      b.className = "btn small" + (f === currentFund ? "" : " ghost");
-      b.textContent = f;
-      b.onclick = () => { currentFund = f; renderFilters(); renderExercises(); };
-      wrap.appendChild(b);
-    });
+    $("fundFilters").innerHTML = ["Todos"].concat(FUNDAMENTOS).map(f => '<button class="btn sm' + (f === currentFund ? "" : " ghost") + '" data-fund="' + esc(f) + '">' + esc(f) + "</button>").join("");
+    $("fundFilters").querySelectorAll("[data-fund]").forEach(b => b.onclick = () => { currentFund = b.dataset.fund; renderFilters(); renderExercises(); });
   }
   function renderExercises() {
-    const list = EXERCISES.filter(e => currentFund === "Todos" || e.f === currentFund);
-    $("exList").innerHTML = list.map(e => `
-      <div class="ex">
-        <div class="ex-thumb" style="background-image:url('${FUND_IMG[e.f]}')"><span>${esc(e.f)}</span><video src="assets/videos/${slugOf(e.n)}.mp4" muted loop playsinline preload="none" onclick="this.paused ? this.play() : this.pause()" onerror="this.remove()"></video></div>
-        <h3>${esc(e.n)}</h3>
-        <div class="chips">
-          <span class="chip">${esc(e.f)}</span>
-          <span class="chip lvl-${e.l}">${esc(e.l)}</span>
-          <span class="chip">~${e.min} min</span>
-        </div>
-        <p>${esc(e.d)}</p>
-      </div>`).join("");
-  }
-
-  // ---------- Perfil y rutina ----------
-  FOCUS_OPTIONS.forEach(o => {
-    const opt = document.createElement("option");
-    opt.textContent = o;
-    $("pfFocus").appendChild(opt);
-  });
-  function fillProfileForm() {
-    $("pfLevel").value = profile.level;
-    $("pfTime").value = String(profile.time);
-    $("pfPlace").value = profile.place;
-    $("pfFocus").value = profile.focus;
-  }
-  $("saveProfile").addEventListener("click", () => {
-    profile = readProfileForm();
-    store.set("bbProfile", profile);
-    $("profileMsg").textContent = "Perfil guardado. Ahora genera tu rutina.";
-  });
-
-  function buildRoutine(p) {
-    const allowed = LEVELS.slice(0, LEVELS.indexOf(p.level) + 1);
-    let pool = EXERCISES.filter(e => allowed.includes(e.l));
-    if (p.place.startsWith("Sin aro")) pool = pool.filter(e => e.f !== "Tiro");
-    if (p.focus !== "Entrenamiento completo") pool = pool.filter(e => e.f === p.focus);
-    const routine = [];
-    let total = 0;
-    const tryAdd = (e) => {
-      if (!routine.includes(e) && total + e.min <= p.time) { routine.push(e); total += e.min; }
-    };
-    if (p.focus === "Entrenamiento completo") {
-      FUNDAMENTOS.map(f => shuffle(pool.filter(e => e.f === f)))
-        .filter(a => a.length)
-        .map(a => a[0])
-        .forEach(tryAdd);
-    }
-    shuffle(pool.slice()).forEach(tryAdd);
-    return { routine, total };
-  }
-
-  function readProfileForm() {
-    return Object.assign({}, profile, {
-      level: $("pfLevel").value,
-      time: parseInt($("pfTime").value, 10),
-      place: $("pfPlace").value,
-      focus: $("pfFocus").value
+    const list = DRILLS.filter(e => currentFund === "Todos" || e.f === currentFund);
+    $("exList").innerHTML = list.map(e => '<div class="card">' +
+      '<div class="banner" style="background-image:url(\'' + IMG[e.f] + '\')"><span class="tag">' + esc(e.f) + "</span></div>" +
+      '<div class="h2">' + esc(e.n) + "</div>" +
+      '<div><span class="chip lvl-' + e.l + '">' + e.l + '</span><span class="chip">~' + e.min + " min</span>" + (e.hoop ? '<span class="chip">Con aro</span>' : '<span class="chip">Sin aro</span>') + "</div>" +
+      '<div class="muted" style="margin-top:6px">' + esc(e.d) + "</div>" +
+      '<div class="ex-tech" style="margin:8px 0 0"><b>Cómo hacerlo</b><ol>' + e.t.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol></div>" +
+      '<button class="btn sm" style="margin-top:10px" data-only="' + esc(e.n) + '">▶ Entrenar este</button></div>').join("");
+    $("exList").querySelectorAll("[data-only]").forEach(b => b.onclick = () => {
+      const w = buildWorkout({ level: 3, time: 15, place: "Con aro", only: b.dataset.only, seed: "solo|" + b.dataset.only });
+      w.title = b.dataset.only; w.sub = "Con calentamiento y estiramiento"; w.pill = findEx(b.dataset.only).f; w.kind = "suelto";
+      openDetail(w);
     });
   }
 
-  function slugOf(n) {
-    return n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  // ---------- Detalle ----------
+  let currentWorkout = null;
+  function blocksOf(steps) {
+    const blocks = [];
+    steps.forEach((s, i) => { const last = blocks[blocks.length - 1]; if (last && last.f === s.f) last.items.push([s, i]); else blocks.push({ f: s.f, items: [[s, i]] }); });
+    return blocks;
   }
+  function openDetail(w) {
+    currentWorkout = w;
+    $("dHero").style.backgroundImage = "url('" + IMG[w.main] + "')";
+    $("dPill").textContent = w.pill || "";
+    $("dTitle").textContent = w.title;
+    $("dSub").textContent = (w.sub ? w.sub + " · " : "") + w.steps.length + " ejercicios · ~" + Math.round(w.total / 60) + " min";
+    const blocks = blocksOf(w.steps);
+    $("dStats").innerHTML = "<div><b>" + w.steps.length + "</b><span>Ejercicios</span></div><div><b>~" + Math.round(w.total / 60) + "</b><span>Minutos</span></div><div><b>" + blocks.length + "</b><span>Bloques</span></div>";
+    $("dBlocks").innerHTML = blocks.map(b => '<div class="card"><div class="block-head"><b>' + esc(b.f) + '</b><span class="muted small">' + b.items.length + " ejercicio" + (b.items.length > 1 ? "s" : "") + "</span></div>" +
+      b.items.map(([s, i]) => { const e = findEx(s.n) || {}; return '<div class="ex-row" data-i="' + i + '" style="cursor:pointer"><div class="thumb" style="background-image:url(\'' + IMG[s.f] + '\')"></div><div><b>' + esc(s.n) + '</b><div class="muted small">' + fmtDur(s.work) + (s.rest ? " · " + s.rest + "s descanso" : "") + '</div></div><span class="num">' + (i + 1) + "</span></div>" +
+        '<div class="ex-tech hidden" id="tech' + i + '"><ol>' + (e.t || []).map(x => "<li>" + esc(x) + "</li>").join("") + "</ol></div>"; }).join("") + "</div>").join("");
+    $("dBlocks").querySelectorAll("[data-i]").forEach(r => r.onclick = () => $("tech" + r.dataset.i).classList.toggle("hidden"));
+    showTab("detalle");
+  }
+  $("dBack").addEventListener("click", () => showTab(lastTab));
+  $("dStart").addEventListener("click", () => { if (currentWorkout) startWorkout(currentWorkout); });
 
-  // Muestra una rutina ya armada, agrupada por bloque, con botón para empezar
-  function showRoutine(routine, title, planIdx) {
-    const total = routine.reduce((s, e) => s + e.min, 0);
-    window._planIdx = planIdx === undefined ? null : planIdx;
-    $("routineTitle").textContent = title;
-    if (!routine.length) {
-      $("routineList").innerHTML = '<div class="muted">No hay ejercicios que quepan con estos filtros. Prueba con más tiempo, otro enfoque o con aro.</div>';
-      window._lastRoutine = [];
+  // ---------- Reproductor de entrenamiento ----------
+  let P = null; let tickT = null;
+  function stopTick() { clearInterval(tickT); tickT = null; }
+  function openPlayer() { $("player").classList.remove("hidden"); document.body.style.overflow = "hidden"; keepAwake(true); }
+  function closePlayer() { stopTick(); $("player").classList.add("hidden"); document.body.style.overflow = ""; keepAwake(false); try { speechSynthesis.cancel(); } catch (e) {} P = null; }
+
+  function startWorkout(w) {
+    P = { type: "workout", w: w, i: 0, phase: "prep", left: 5, paused: false, startedAt: Date.now(), workDone: 0, shots: 0 };
+    openPlayer();
+    const s = w.steps[0];
+    say("Prepárate. Primer ejercicio: " + s.n);
+    runTick(); renderPlayer();
+  }
+  function runTick() {
+    stopTick();
+    let last = Date.now();
+    tickT = setInterval(() => {
+      const now = Date.now(); const dt = (now - last) / 1000; last = now;
+      if (!P || P.paused || P.phase === "survey" || P.phase === "end") return;
+      const before = Math.ceil(P.left);
+      P.left -= dt;
+      if (P.phase === "work") P.workDone += dt;
+      const after = Math.ceil(P.left);
+      if (after !== before && after <= 3 && after >= 1) say(String(after));
+      if (P.type === "coach") coachTick(before, after);
+      if (P.left <= 0) nextPhase();
+      else updateTime();
+    }, 200);
+  }
+  function updateTime() {
+    const el = document.getElementById("pTime"); if (el) el.textContent = fmt(P.left);
+    const bar = document.getElementById("pBar");
+    if (bar && P.type === "workout") bar.style.width = Math.round(P.i / P.w.steps.length * 100) + "%";
+    if (bar && P.type === "coach") bar.style.width = Math.round((1 - P.left / P.total) * 100) + "%";
+  }
+  function nextPhase() {
+    if (P.type === "coach") return finishCoach();
+    const s = P.w.steps[P.i];
+    if (P.phase === "prep") { P.phase = "work"; P.left = s.work; say("¡Ya! " + s.n); }
+    else if (P.phase === "work") {
+      if (s.f === "Tiro") { P.phase = "survey"; say("Registra tus tiros"); }
+      else afterWork();
+    } else if (P.phase === "rest") { P.i++; P.phase = "work"; P.left = P.w.steps[P.i].work; say("¡Ya! " + P.w.steps[P.i].n); }
+    renderPlayer();
+  }
+  function afterWork() {
+    const s = P.w.steps[P.i];
+    if (P.i >= P.w.steps.length - 1) { finishWorkout(); return; }
+    const nx = P.w.steps[P.i + 1];
+    if (s.rest > 0) { P.phase = "rest"; P.left = s.rest; say("Descanso. Sigue: " + nx.n); }
+    else { P.i++; P.phase = "work"; P.left = nx.work; say(nx.n); }
+  }
+  function goTo(i) {
+    if (!P || P.type !== "workout") return;
+    i = Math.max(0, Math.min(P.w.steps.length - 1, i));
+    P.i = i; P.phase = "work"; P.left = P.w.steps[i].work; P.paused = false;
+    say(P.w.steps[i].n); renderPlayer();
+  }
+  function renderPlayer() {
+    if (!P) return;
+    if (P.type === "coach") return renderCoachPlayer();
+    const w = P.w, s = w.steps[P.i], e = findEx(s.n) || { t: [] };
+    if (P.phase === "end") return;
+    const phaseTxt = P.phase === "prep" ? "Prepárate" : P.phase === "rest" ? "Descanso" : P.phase === "survey" ? "Registra tus tiros" : s.f;
+    const showS = P.phase === "rest" ? w.steps[P.i + 1] : s;
+    const showE = findEx(showS.n) || { t: [] };
+    let html = '<div class="p-top"><button id="pClose">✕ Salir</button><span class="small">' + (P.i + 1) + " de " + w.steps.length + '</span><button id="pVoice">' + (settings.voice ? "🔊 Voz" : "🔇 Voz") + "</button></div>" +
+      '<div class="p-bar"><i id="pBar" style="width:' + Math.round(P.i / w.steps.length * 100) + '%"></i></div>' +
+      '<div class="p-img" style="background-image:url(\'' + IMG[showS.f] + '\')"></div>' +
+      '<div class="p-phase' + (P.phase === "rest" ? " rest" : "") + '">' + esc(phaseTxt) + "</div>" +
+      '<div class="p-name">' + (P.phase === "rest" ? "Sigue: " : "") + esc(showS.n) + "</div>";
+    if (P.phase === "survey") {
+      html += '<div class="p-survey"><b>¿Cómo te fue en ' + esc(s.n) + '?</b>' +
+        '<div class="row"><div><label>Anotados</label><input type="number" id="svM" min="0" value="0"></div><div><label>Intentados</label><input type="number" id="svA" min="0" value="0"></div></div>' +
+        '<label>Tipo de tiro</label><select id="svT">' + $("pType").innerHTML + "</select>" +
+        '<label>Zona de tiro</label><select id="svZ">' + $("pZone").innerHTML + "</select>" +
+        '<div class="row" style="margin-top:12px"><button class="btn ghost" id="svSkip">Omitir</button><button class="btn" id="svSave">Guardar y seguir</button></div><div class="small" id="svMsg" style="color:#b3261e;margin-top:6px"></div></div>';
     } else {
-      const groups = FUNDAMENTOS.filter(f => routine.some(e => e.f === f));
-      const ordered = groups.flatMap(f => routine.filter(e => e.f === f));
-      window._lastRoutine = ordered;
-      let n = 0;
-      $("routineList").innerHTML =
-        '<div class="wk-stats"><div><b>' + ordered.length + '</b><span>Ejercicios</span></div>' +
-        '<div><b>~' + total + '</b><span>Minutos</span></div><div><b>' + groups.length + '</b><span>Bloques</span></div></div>' +
-        groups.map(f => {
-          const items = ordered.filter(e => e.f === f);
-          return '<div class="wk-block"><div class="wk-head"><span>' + esc(f) + '</span><span>' + items.length + ' ejercicios</span></div>' +
-            items.map(e => { n++; return '<div class="wk-row"><div class="wk-num">' + n + '</div><div style="flex:1"><b>' + esc(e.n) + '</b><div class="muted">' + esc(e.d || "") + '</div></div><span class="chip">' + e.min + ' min</span></div>'; }).join("") +
-            '</div>';
-        }).join("") +
-        '<div class="muted" style="margin-top:6px">Calienta 5 minutos antes de empezar.</div>';
+      html += '<div class="p-time" id="pTime">' + fmt(P.left) + "</div>" +
+        '<div class="p-tech"><b>Cómo hacerlo</b><ol>' + showE.t.map(x => "<li>" + esc(x) + "</li>").join("") + "</ol></div>" +
+        '<div class="p-ctrl"><button id="pPrev">‹ Anterior</button><button class="main" id="pPause">' + (P.paused ? "▶ Seguir" : "❚❚ Pausa") + '</button><button id="pNext">Siguiente ›</button></div>';
     }
-    window._lastRoutineText = title + "\n" + (window._lastRoutine || []).map((e, i) => `${i + 1}. ${e.n} (${e.min} min): ${e.d || ""}`).join("\n");
-    $("routineCard").classList.remove("hidden");
-    $("sessionPanel").classList.add("hidden");
+    $("playerIn").innerHTML = html;
+    $("pClose").onclick = () => confirmExit();
+    $("pVoice").onclick = () => { settings.voice = !settings.voice; store.set("bbSettings", settings); renderPlayer(); };
+    if (P.phase === "survey") {
+      $("svT").value = /libre/i.test(s.n) ? "Tiro libre" : /triple/i.test(s.n) ? "Triple" : /bandeja/i.test(s.n) ? "Bandeja" : "Tiro de media distancia";
+      $("svSave").onclick = () => {
+        const m = parseInt($("svM").value, 10) || 0, a = parseInt($("svA").value, 10) || 0;
+        if (m < 0 || a < 0 || m > a) { $("svMsg").textContent = "Los anotados deben estar entre 0 y los intentados."; return; }
+        if (a > 0) { log.unshift({ id: Date.now(), date: todayKey(), type: $("svT").value, zone: $("svZ").value, made: m, att: a, notes: "Entrenamiento: " + s.n }); store.set("bbLog", log); P.shots += a; }
+        afterWork(); renderPlayer();
+      };
+      $("svSkip").onclick = () => { afterWork(); renderPlayer(); };
+    } else {
+      $("pPause").onclick = () => { P.paused = !P.paused; say(P.paused ? "Pausa" : "Seguimos"); renderPlayer(); };
+      $("pNext").onclick = () => { if (P.phase === "work" && s.f === "Tiro") { P.phase = "survey"; renderPlayer(); } else if (P.phase === "rest") { P.left = 0; nextPhase(); } else if (P.i >= w.steps.length - 1) finishWorkout(); else goTo(P.i + 1); };
+      $("pPrev").onclick = () => goTo(P.phase === "rest" ? P.i : P.i - 1);
+    }
+  }
+  function confirmExit() {
+    const btn = $("pClose");
+    if (btn.dataset.sure) { closePlayer(); showTab(lastTab); return; }
+    btn.dataset.sure = "1"; btn.textContent = "¿Salir? Toca otra vez";
+    setTimeout(() => { if (btn) { delete btn.dataset.sure; btn.textContent = "✕ Salir"; } }, 3000);
+  }
+  function finishWorkout() {
+    stopTick();
+    const w = P.w; const mins = Math.max(1, Math.round((Date.now() - P.startedAt) / 60000));
+    history.unshift({ id: Date.now(), date: todayKey(), title: w.title, sub: w.sub, kind: w.kind, main: w.main, min: mins, ex: w.steps.length });
+    store.set("bbHistory", history);
+    const wasProgram = w.kind === "programa";
+    if (wasProgram) advanceProgram();
+    P.phase = "end";
+    say("¡Entrenamiento terminado! Buen trabajo.");
+    $("playerIn").innerHTML = '<div style="margin:auto 0;text-align:center"><div class="display" style="font-size:3rem;color:var(--accent)">¡Terminado!</div>' +
+      '<div style="font-size:1.2rem;font-weight:800;margin:6px 0">' + esc(w.title) + "</div>" +
+      '<div class="small" style="color:#cfd2dc">' + mins + " min · " + w.steps.length + " ejercicios" + (P.shots ? " · " + P.shots + " tiros registrados" : "") + " · +20 XP</div>" +
+      (wasProgram ? '<div class="small" style="color:#cfd2dc;margin-top:6px">Siguiente: Semana ' + program.week + ", nivel " + program.level + "</div>" : "") +
+      '<button class="btn block" id="pDone" style="margin-top:24px">Listo</button></div>';
+    $("pDone").onclick = () => { closePlayer(); renderAll(); showTab("inicio"); };
+    renderHud();
   }
 
-  $("genBtn").addEventListener("click", () => {
-    profile = readProfileForm();
-    store.set("bbProfile", profile);
-    const { routine, total } = buildRoutine(profile);
-    showRoutine(routine, "Rutina de " + profile.time + " min · " + profile.level + " · " + profile.focus + " · " + profile.place, null);
-  });
-
-  $("copyBtn").addEventListener("click", () => {
-    try {
-      navigator.clipboard.writeText(window._lastRoutineText || "").then(
-        () => { $("copyBtn").textContent = "¡Copiada!"; setTimeout(() => $("copyBtn").textContent = "Copiar rutina", 1500); },
-        () => { $("copyBtn").textContent = "No se pudo copiar"; }
-      );
-    } catch (e) { $("copyBtn").textContent = "No se pudo copiar"; }
-  });
-
-  // ---------- Sesión guiada con temporizador ----------
-  let sessTimer = null;
-  $("startBtn").addEventListener("click", () => {
-    const list = window._lastRoutine || [];
-    if (!list.length) return;
-    clearInterval(sessTimer);
-    let idx = 0, left = 0, running = false;
-    const panel = $("sessionPanel");
-    panel.classList.remove("hidden");
-    const advance = () => { idx++; left = 0; draw(); };
-    function askShots(e) {
-      panel.innerHTML = '<div class="muted">Ejercicio de tiro terminado: ' + esc(e.n) + '</div>' +
-        '<b>Encuesta del ejercicio</b>' +
-        '<label>Tipo de tiro</label><select id="sType">' + $("pType").innerHTML + '</select>' +
-        '<label>Zona de tiro</label><select id="sZone">' + $("pZone").innerHTML + '</select>' +
-        '<div class="row"><div><label>Anotados</label><input type="number" id="sMade" min="0" value="0"></div>' +
-        '<div><label>Intentados</label><input type="number" id="sAtt" min="0" value="0"></div></div>' +
-        '<button class="btn small" id="sSave">Guardar y seguir</button> <button class="btn small ghost" id="sSkip">Omitir</button>' +
-        '<div class="muted" id="sMsg" style="margin-top:8px"></div>';
-      $("sSave").onclick = () => {
-        const m = parseInt($("sMade").value, 10) || 0, a = parseInt($("sAtt").value, 10) || 0;
-        if (m < 0 || a < 0 || m > a) { $("sMsg").textContent = "Los anotados deben estar entre 0 y los intentados."; return; }
-        if (a > 0) {
-          log.unshift({ id: Date.now(), date: todayKey(), type: $("sType").value, zone: $("sZone").value, made: m, att: a, notes: "Rutina: " + e.n });
-          store.set("bbLog", log);
-          renderAll();
-        }
-        advance();
-      };
-      $("sSkip").onclick = advance;
-    }
-    const next = () => {
-      clearInterval(sessTimer); running = false;
-      const cur = list[idx];
-      if (cur && cur.f === "Tiro") { askShots(cur); return; }
-      advance();
-    };
-    function draw() {
-      if (idx >= list.length) {
-        panel.innerHTML = '<b>¡Rutina terminada!</b><div class="muted">Regístrala para sumar XP y mantener tu racha.</div>' +
-          '<button class="btn small" id="finBtn">Registrar rutina completada</button>';
-        $("finBtn").onclick = () => {
-          done.unshift({ id: Date.now(), date: todayKey() });
-          store.set("bbDone", done);
-          if (window._planIdx !== null && window._planIdx !== undefined) {
-            const pl = store.get("bbPlan", null);
-            if (pl && pl.days[window._planIdx]) { pl.days[window._planIdx].done = true; store.set("bbPlan", pl); }
-            window._planIdx = null;
-          }
-          panel.innerHTML = '<b>Rutina registrada.</b> <span class="muted">+20 XP</span>';
-          renderAll();
-        };
-        return;
+  // ---------- Coaching de voz ----------
+  function coachRow(c) {
+    const off = c.hoop && String(profile.place).startsWith("Sin aro");
+    return '<div class="media" style="padding:8px 0;border-top:1px solid var(--line)"><div class="thumb" style="background-image:url(\'' + IMG[c.f] + '\')"></div><div style="flex:1"><b>' + esc(c.n) + '</b><div class="muted small">Audio · ' + c.min + " min" + (c.hoop ? " · con aro" : "") + "</div></div>" +
+      '<button class="btn sm" data-coach="' + c.id + '"' + (off ? ' title="Necesita aro"' : "") + ">▶</button></div>";
+  }
+  function bindCoachRows(root) { root.querySelectorAll("[data-coach]").forEach(b => b.onclick = () => startCoach(COACH.find(c => c.id === b.dataset.coach))); }
+  function renderCoachList() {
+    $("coachList").innerHTML = COACH.map(c => '<div class="card"><div class="banner" style="background-image:url(\'' + IMG[c.f] + '\')"><span class="tag">Audio coaching</span></div>' +
+      '<div class="h2">' + esc(c.n) + '</div><div class="muted small">' + c.min + " min" + (c.hoop ? " · necesitas aro" : " · sin aro") + " · " + history.filter(h => h.coachId === c.id).length + " veces</div>" +
+      '<div class="muted" style="margin-top:6px">' + esc(c.d) + '</div><button class="btn" style="margin-top:10px" data-coach="' + c.id + '">▶ Empezar</button></div>').join("");
+    bindCoachRows($("coachList"));
+  }
+  function startCoach(c) {
+    if (!c) return;
+    P = { type: "coach", c: c, total: c.min * 60, left: c.min * 60, paused: false, call: "¡Prepárate!", nextCall: c.min * 60 - 4, startedAt: Date.now(), on: true };
+    if (c.mode === "intervals") { P.call = "Prepárate"; P.nextCall = c.min * 60 - 3; }
+    openPlayer();
+    say("Coaching: " + c.n + ". " + c.d);
+    runTick(); renderCoachPlayer();
+  }
+  function coachTick(before, after) {
+    if (P.left <= P.nextCall) {
+      const c = P.c;
+      if (c.mode === "intervals") {
+        P.on = P.call !== "¡A tope!";
+        P.call = P.on ? "¡A tope!" : "Camina";
+        P.nextCall -= 30;
+      } else {
+        let call; do { call = c.calls[Math.floor(Math.random() * c.calls.length)]; } while (c.calls.length > 1 && call === P.call);
+        P.call = call;
+        P.nextCall -= c.gap[0] + Math.random() * (c.gap[1] - c.gap[0]);
       }
-      const e = list[idx];
-      if (!left) left = e.min * 60;
-      panel.innerHTML = '<div class="muted">Ejercicio ' + (idx + 1) + ' de ' + list.length + '</div>' +
-        '<h3 style="margin:4px 0">' + esc(e.n) + '</h3><div class="muted">' + esc(e.d) + '</div>' +
-        '<div class="big">' + fmtTime(left) + '</div>' +
-        '<button class="btn small" id="togBtn">' + (running ? 'Pausar' : 'Iniciar') + '</button> ' +
-        '<button class="btn small ghost" id="skipBtn">Siguiente</button>';
-      $("togBtn").onclick = () => {
-        running = !running;
-        clearInterval(sessTimer);
-        if (running) sessTimer = setInterval(() => { left--; if (left <= 0) next(); else draw(); }, 1000);
-        draw();
-      };
-      $("skipBtn").onclick = next;
+      say(P.call);
+      const el = document.getElementById("pCall"); if (el) el.textContent = P.call;
     }
-    draw();
+  }
+  function renderCoachPlayer() {
+    const c = P.c;
+    $("playerIn").innerHTML = '<div class="p-top"><button id="pClose">✕ Salir</button><span class="small">Audio coaching</span><button id="pVoice">' + (settings.voice ? "🔊 Voz" : "🔇 Voz") + "</button></div>" +
+      '<div class="p-bar"><i id="pBar" style="width:' + Math.round((1 - P.left / P.total) * 100) + '%"></i></div>' +
+      '<div class="p-img" style="background-image:url(\'' + IMG[c.f] + '\')"></div>' +
+      '<div class="p-phase">' + esc(c.n) + "</div>" +
+      '<div class="p-call" id="pCall">' + esc(P.call) + "</div>" +
+      '<div class="p-time" id="pTime" style="font-size:3rem">' + fmt(P.left) + "</div>" +
+      (settings.voice ? "" : '<div class="p-tech">La voz está apagada: sigue las órdenes en pantalla.</div>') +
+      '<div class="p-ctrl" style="grid-template-columns:1fr 1fr"><button class="main" id="pPause">' + (P.paused ? "▶ Seguir" : "❚❚ Pausa") + '</button><button id="pEnd">Terminar</button></div>';
+    $("pClose").onclick = () => confirmExit();
+    $("pVoice").onclick = () => { settings.voice = !settings.voice; store.set("bbSettings", settings); renderCoachPlayer(); };
+    $("pPause").onclick = () => { P.paused = !P.paused; renderCoachPlayer(); };
+    $("pEnd").onclick = () => finishCoach();
+  }
+  function finishCoach() {
+    stopTick();
+    const c = P.c; const mins = Math.max(1, Math.round((Date.now() - P.startedAt) / 60000));
+    const save = () => {
+      history.unshift({ id: Date.now(), date: todayKey(), title: c.n, sub: "Audio coaching", kind: "coaching", coachId: c.id, main: c.f, min: mins, ex: 0 });
+      store.set("bbHistory", history);
+    };
+    say("Sesión terminada. Buen trabajo.");
+    P.phase = "end";
+    if (c.survey) {
+      $("playerIn").innerHTML = '<div style="margin:auto 0"><div class="display" style="font-size:2.4rem;color:var(--accent);text-align:center">¡Terminado!</div>' +
+        '<div class="p-survey"><b>¿Cuántos tiros entraron?</b><div class="row"><div><label>Anotados</label><input type="number" id="svM" min="0" value="0"></div><div><label>Intentados</label><input type="number" id="svA" min="0" value="0"></div></div>' +
+        '<button class="btn block" id="svSave" style="margin-top:12px">Guardar</button><div class="small" id="svMsg" style="color:#b3261e;margin-top:6px"></div></div></div>';
+      $("svSave").onclick = () => {
+        const m = parseInt($("svM").value, 10) || 0, a = parseInt($("svA").value, 10) || 0;
+        if (m < 0 || a < 0 || m > a) { $("svMsg").textContent = "Los anotados deben estar entre 0 y los intentados."; return; }
+        if (a > 0) { log.unshift({ id: Date.now(), date: todayKey(), type: "Tiro de media distancia", zone: "Media distancia centro", made: m, att: a, notes: "Coaching: " + c.n }); store.set("bbLog", log); }
+        save(); closePlayer(); renderAll(); showTab("historial");
+      };
+    } else {
+      save();
+      $("playerIn").innerHTML = '<div style="margin:auto 0;text-align:center"><div class="display" style="font-size:3rem;color:var(--accent)">¡Terminado!</div><div style="font-weight:800">' + esc(c.n) + '</div><div class="small" style="color:#cfd2dc">' + mins + ' min · +15 XP</div><button class="btn block" id="pDone" style="margin-top:24px">Listo</button></div>';
+      $("pDone").onclick = () => { closePlayer(); renderAll(); showTab("inicio"); };
+    }
+  }
+
+  // ---------- Historial ----------
+  document.querySelectorAll("[data-hseg]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-hseg]").forEach(x => x.classList.toggle("on", x === b));
+    $("hSes").classList.toggle("hidden", b.dataset.hseg !== "ses");
+    $("hTiros").classList.toggle("hidden", b.dataset.hseg !== "tiros");
+    renderHistory();
+  }));
+  function renderHistory() {
+    const mins = history.reduce((s, h) => s + (h.min || 0), 0);
+    $("hStats").innerHTML = "<div><b>" + history.length + "</b><span>Sesiones</span></div><div><b>~" + mins + "</b><span>Minutos</span></div><div><b>" + streak() + "</b><span>Días de racha</span></div>";
+    $("histList").innerHTML = history.length ? history.map(h => '<div class="media" style="padding:8px 0;border-top:1px solid var(--line)"><div class="thumb" style="background-image:url(\'' + (IMG[h.main] || IMG.Calentamiento) + '\')"></div><div style="flex:1"><b>' + esc(h.title) + '</b><div class="muted small">' + esc(h.date) + " · " + h.min + " min" + (h.sub ? " · " + esc(h.sub) : "") + "</div></div>" +
+      '<span class="chip">' + (h.kind === "coaching" ? "Audio" : "Entreno") + "</span></div>").join("") : '<div class="muted">Aún no terminas ninguna sesión. Empieza desde Inicio.</div>';
+    renderProgress();
+  }
+  function summarize(keyOf) {
+    const g = {};
+    log.forEach(x => { if (!x.att) return; const k = keyOf(x); (g[k] = g[k] || []).push(x); });
+    const pc = (a) => { const m = a.reduce((s, x) => s + x.made, 0), t = a.reduce((s, x) => s + x.att, 0); return t ? m / t * 100 : 0; };
+    return Object.keys(g).map(k => {
+      const list = g[k].slice().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+      const m = list.reduce((s, x) => s + x.made, 0), a = list.reduce((s, x) => s + x.att, 0);
+      let trend = null; if (list.length >= 4) { const h = Math.floor(list.length / 2); trend = Math.round(pc(list.slice(h)) - pc(list.slice(0, h))); }
+      return { name: k, m, a, pct: Math.round(m / a * 100), sessions: list.length, trend };
+    }).sort((x, y) => y.pct - x.pct);
+  }
+  function renderProgress() {
+    const s = stats();
+    $("sSessions").textContent = s.sessions; $("sPct").textContent = s.pct + "%"; $("sStreak").textContent = s.streak; $("sLevel").textContent = s.level;
+    $("bestTxt").textContent = "Récord: " + best + " aciertos en 1 minuto";
+    $("badges").innerHTML = badges(s).map(([n, ok]) => '<span class="chip' + (ok ? " on" : "") + '">' + (ok ? "✓ " : "") + esc(n) + "</span>").join("");
+    const types = summarize(x => x.type || "Otro"), zones = summarize(x => x.zone || "Sin zona");
+    if (!types.length) $("strengths").innerHTML = '<div class="muted">Registra tiros para ver tus fortalezas y debilidades.</div>';
+    else {
+      const rated = types.filter(t => t.a >= 10);
+      const trendTxt = (t) => t.trend === null ? "Faltan registros para ver tendencia" : t.trend > 0 ? "Mejoró " + t.trend + " pts" : t.trend < 0 ? "Bajó " + (-t.trend) + " pts" : "Sin cambio";
+      const row = (t) => '<div class="list-row"><div><b>' + esc(t.name) + "</b> · " + t.m + "/" + t.a + " (" + t.pct + '%)<div class="muted small">' + t.sessions + " registro(s) · " + trendTxt(t) + "</div></div></div>";
+      $("strengths").innerHTML = (rated.length >= 2 ? '<div><span class="chip on">Fortaleza: ' + esc(rated[0].name) + " (" + rated[0].pct + '%)</span> <span class="chip" style="background:#ffd9d4">Debilidad: ' + esc(rated[rated.length - 1].name) + " (" + rated[rated.length - 1].pct + "%)</span></div>" : '<div class="muted">Necesitas 10 intentos en dos tipos de tiro para marcar fortalezas y debilidades.</div>') +
+        '<div style="margin-top:8px"><b>Por tipo de tiro</b></div>' + types.map(row).join("") + '<div style="margin-top:8px"><b>Por zona</b></div>' + zones.map(row).join("");
+    }
+    $("zoneStats").innerHTML = zones.length ? '<div class="zgrid">' + zones.map(z => '<div class="zcell" style="background:rgba(255,90,31,' + (0.12 + z.pct / 100 * 0.8).toFixed(2) + ')"><span>' + esc(z.name) + "</span><b>" + z.pct + "%</b><small>" + z.m + "/" + z.a + "</small></div>").join("") + "</div>" : '<div class="muted">Registra tiros con zona para ver el mapa.</div>';
+    $("logList").innerHTML = log.length ? log.map(x => '<div class="list-row"><div><b>' + esc(x.type) + "</b> · " + esc(x.zone || "Sin zona") + '<div class="muted small">' + esc(x.date) + " · " + x.made + "/" + x.att + " (" + Math.round(x.made / x.att * 100) + "%)" + (x.notes ? " · " + esc(x.notes) : "") + '</div></div><button class="btn sm ghost" data-del="' + x.id + '">Borrar</button></div>').join("") : '<div class="muted">Aún no hay registros.</div>';
+    $("logList").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { log = log.filter(x => String(x.id) !== b.dataset.del); store.set("bbLog", log); renderAll(); renderHistory(); });
+  }
+  $("pDate").value = todayKey();
+  $("saveBtn").addEventListener("click", () => {
+    const m = parseInt($("pMade").value, 10), a = parseInt($("pAtt").value, 10);
+    if (isNaN(a) || a < 1) { $("saveMsg").textContent = "Escribe al menos 1 tiro intentado."; return; }
+    if (isNaN(m) || m < 0 || m > a) { $("saveMsg").textContent = "Los anotados deben estar entre 0 y los intentados."; return; }
+    log.unshift({ id: Date.now(), date: $("pDate").value || todayKey(), type: $("pType").value, zone: $("pZone").value, made: m, att: a, notes: $("pNotes").value.trim() });
+    store.set("bbLog", log); $("pMade").value = 0; $("pNotes").value = ""; $("saveMsg").textContent = "Guardado.";
+    renderAll(); renderHistory();
   });
 
-  // ---------- Desafío de 1 minuto ----------
+  // Desafío de 1 minuto
   let chTimer = null;
   $("chStart").addEventListener("click", () => {
     clearInterval(chTimer);
-    let left = 60, made = 0, att = 0;
-    const box = $("chBox");
-    box.classList.remove("hidden");
-    const finish = () => {
-      clearInterval(chTimer);
-      left = 0;
-      if (att === 0) { box.innerHTML = '<div class="muted">No registraste tiros. Intenta de nuevo.</div>'; return; }
-      const record = made > best;
-      box.innerHTML = '<b>Tiempo terminado: ' + made + ' anotados de ' + att + ' (' + Math.round(made / att * 100) + '%)</b>' +
-        (record ? '<div class="muted">¡Nuevo récord!</div>' : '') +
-        '<div class="muted" style="margin-top:10px">Encuesta del desafío: confirma los datos y elige el tipo de tiro.</div>' +
-        '<label>Tipo de tiro</label><select id="cTipo">' + $("pType").innerHTML + '</select>' +
-        '<label>Zona de tiro</label><select id="cZona">' + $("pZone").innerHTML + '</select>' +
-        '<div class="row"><div><label>Anotados</label><input type="number" id="cMade" min="0" value="' + made + '"></div>' +
-        '<div><label>Intentados</label><input type="number" id="cAtt" min="1" value="' + att + '"></div></div>' +
-        '<label>Notas (opcional)</label><textarea id="cNotes"></textarea>' +
-        '<button class="btn" id="cSave">Guardar resultado</button><div class="muted" id="cMsg" style="margin-top:8px"></div>';
-      $("cSave").onclick = () => {
-        const m = parseInt($("cMade").value, 10), a = parseInt($("cAtt").value, 10);
-        if (isNaN(a) || a < 1 || isNaN(m) || m < 0 || m > a) { $("cMsg").textContent = "Revisa los números: anotados entre 0 y los intentados."; return; }
-        log.unshift({ id: Date.now(), date: todayKey(), type: $("cTipo").value, zone: $("cZona").value, made: m, att: a, notes: $("cNotes").value.trim() || "Desafío 1 min" });
-        store.set("bbLog", log);
-        if (m > best) { best = m; store.set("bbBest", best); }
-        box.innerHTML = '<b>Resultado guardado: ' + m + ' de ' + a + ' (' + Math.round(m / a * 100) + '%)</b><div class="muted">Récord: ' + best + ' aciertos en 1 minuto.</div>';
-        renderAll();
-      };
-    };
+    let left = 60, made = 0, att = 0; const box = $("chBox"); box.classList.remove("hidden");
     const draw = () => {
-      box.innerHTML = '<div class="muted">Récord actual: ' + best + ' aciertos. Toca cada tiro según caiga.</div>' +
-        '<div class="big">' + left + ' s</div>' +
-        '<div>Anotados: <b>' + made + '</b> · Intentos: <b>' + att + '</b></div>' +
+      box.innerHTML = '<div class="big">' + left + ' s</div><div style="text-align:center">Anotados <b>' + made + "</b> · Intentos <b>" + att + "</b></div>" +
         '<div class="row" style="margin-top:10px"><button class="btn" id="chMake">Anotado</button><button class="btn ghost" id="chMiss">Fallado</button></div>';
       $("chMake").onclick = () => { if (left > 0) { made++; att++; draw(); } };
       $("chMiss").onclick = () => { if (left > 0) { att++; draw(); } };
+    };
+    const finish = () => {
+      clearInterval(chTimer);
+      if (!att) { box.innerHTML = '<div class="muted">No registraste tiros. Intenta de nuevo.</div>'; return; }
+      say("Tiempo");
+      box.innerHTML = "<b>Tiempo: " + made + " de " + att + " (" + Math.round(made / att * 100) + "%)</b>" + (made > best ? '<div class="muted">¡Nuevo récord!</div>' : "") +
+        '<label>Tipo de tiro</label><select id="cTipo">' + $("pType").innerHTML + '</select><label>Zona</label><select id="cZona">' + $("pZone").innerHTML + "</select>" +
+        '<div class="row"><div><label>Anotados</label><input type="number" id="cMade" value="' + made + '"></div><div><label>Intentados</label><input type="number" id="cAtt" value="' + att + '"></div></div>' +
+        '<button class="btn" id="cSave" style="margin-top:10px">Guardar resultado</button><div class="muted" id="cMsg"></div>';
+      $("cSave").onclick = () => {
+        const m = parseInt($("cMade").value, 10), a = parseInt($("cAtt").value, 10);
+        if (isNaN(a) || a < 1 || isNaN(m) || m < 0 || m > a) { $("cMsg").textContent = "Revisa los números."; return; }
+        log.unshift({ id: Date.now(), date: todayKey(), type: $("cTipo").value, zone: $("cZona").value, made: m, att: a, notes: "Desafío 1 min" });
+        store.set("bbLog", log); if (m > best) { best = m; store.set("bbBest", best); }
+        box.innerHTML = "<b>Guardado: " + m + " de " + a + ".</b> Récord: " + best;
+        renderAll(); renderHistory();
+      };
     };
     chTimer = setInterval(() => { left--; if (left <= 0) finish(); else draw(); }, 1000);
     draw();
   });
 
-  // ---------- Registro de sesiones ----------
-  $("pDate").value = todayKey();
-  $("saveBtn").addEventListener("click", () => {
-    const made = parseInt($("pMade").value, 10);
-    const att = parseInt($("pAtt").value, 10);
-    if (isNaN(att) || att < 1) { $("saveMsg").textContent = "Escribe al menos 1 tiro intentado."; return; }
-    if (isNaN(made) || made < 0 || made > att) { $("saveMsg").textContent = "Los anotados deben estar entre 0 y los intentados."; return; }
-    log.unshift({
-      id: Date.now(),
-      date: $("pDate").value,
-      type: $("pType").value,
-      zone: $("pZone").value,
-      made, att,
-      notes: $("pNotes").value.trim()
-    });
-    store.set("bbLog", log);
-    $("pMade").value = 0;
-    $("pNotes").value = "";
-    $("saveMsg").textContent = "Sesión guardada.";
-    renderAll();
+  // ---------- Ajustes ----------
+  function renderSettings() {
+    $("profileCard").innerHTML = '<div class="h2">' + esc(profile.name || "Tu perfil") + "</div>" +
+      '<div class="sum-row"><span>Experiencia</span><b>' + esc(profile.exp) + '</b></div><div class="sum-row"><span>Posición</span><b>' + esc(profile.pos) + "</b></div>" +
+      '<div class="sum-row"><span>Enfoque</span><b>' + esc(profile.focus.join(", ")) + '</b></div><div class="sum-row"><span>Debilidades</span><b>' + esc(profile.gaps.join(", ") || "—") + "</b></div>" +
+      '<div class="sum-row"><span>Dónde y cuánto</span><b>' + esc(profile.place) + " · " + profile.time + " min</b></div>";
+    $("tVoice").classList.toggle("on", !!settings.voice);
+    $("tRest").value = String(settings.rest); $("tDays").value = String(profile.days);
+  }
+  $("tVoice").addEventListener("click", () => { settings.voice = !settings.voice; store.set("bbSettings", settings); renderSettings(); });
+  $("tTest").addEventListener("click", () => { const v = settings.voice; settings.voice = true; say("Hola " + (profile.name || "") + ". Así suena tu coach."); settings.voice = v; });
+  $("tRest").addEventListener("change", () => { settings.rest = parseInt($("tRest").value, 10) || 10; store.set("bbSettings", settings); });
+  $("tDays").addEventListener("change", () => { profile.days = parseInt($("tDays").value, 10) || 3; if (program.n > profile.days) program.n = profile.days; store.set("bbProfile", profile); store.set("bbProgram", program); });
+  $("tRedo").addEventListener("click", () => startOnboarding(false));
+  $("tReset").addEventListener("click", () => {
+    const b = $("tReset");
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Toca otra vez para borrar todo"; $("tResetMsg").textContent = "Esto borra tus sesiones, tiros y plan. No se puede deshacer."; setTimeout(() => { delete b.dataset.sure; b.textContent = "Borrar todos mis datos"; $("tResetMsg").textContent = ""; }, 4000); return; }
+    ["bbLog", "bbDone", "bbHistory", "bbBest", "bbProfile", "bbProgram", "bbPlan", "bbOnboarded", "bbOnboardedV2", "bbSettings"].forEach(k => store.del(k));
+    log = []; done = []; history = []; best = 0; profile = {}; program = null; settings = { voice: true, rest: 10 };
+    defaults(); startOnboarding(true);
   });
 
-  // ---------- Progreso ----------
-  function renderZones() {
-    const zones = {};
-    log.forEach(x => {
-      if (!x.att) return;
-      const z = x.zone || "Sin zona";
-      zones[z] = zones[z] || { m: 0, a: 0 };
-      zones[z].m += x.made;
-      zones[z].a += x.att;
-    });
-    const keys = Object.keys(zones);
-    $("zoneStats").innerHTML = keys.length
-      ? '<div class="zgrid">' + keys.map(k => {
-          const p = Math.round(zones[k].m / zones[k].a * 100);
-          return '<div class="zcell" style="background:rgba(255,122,26,' + (0.15 + p / 100 * 0.85).toFixed(2) + ')"><span>' + esc(k) + '</span><b>' + p + '%</b><small>' + zones[k].m + '/' + zones[k].a + '</small></div>';
-        }).join('') + '</div>'
-      : '<div class="muted">Registra tiros con zona para ver el mapa de calor.</div>';
+  // ---------- Bienvenida ----------
+  const INTRO = [["assets/court_640.webp", "¿Listo para subir tu nivel de juego?"], ["assets/gym_640.webp", "Entrena solo, con un coach en tu oído. Gratis y sin anuncios."]];
+  let introI = 0;
+  function showIntro() {
+    $("obIntro").classList.remove("hidden");
+    $("obIntro").style.backgroundImage = "url('" + INTRO[introI][0] + "')";
+    $("introText").textContent = INTRO[introI][1];
+    $("introDots").innerHTML = INTRO.map((_, i) => '<i style="width:' + (i === introI ? 22 : 8) + 'px;height:8px;border-radius:4px;background:' + (i === introI ? "var(--accent)" : "#fff8") + '"></i>').join("");
   }
+  $("introNext").addEventListener("click", () => { if (introI < INTRO.length - 1) { introI++; showIntro(); } else { $("obIntro").classList.add("hidden"); renderOb(); } });
+  $("introSkip").addEventListener("click", () => { $("obIntro").classList.add("hidden"); renderOb(); });
 
-  // Agrupa los registros por una clave (tipo de tiro, zona) y calcula porcentaje y tendencia
-  function summarize(keyOf) {
-    const g = {};
-    log.forEach(x => { if (!x.att) return; const k = keyOf(x); (g[k] = g[k] || []).push(x); });
-    const pc = (arr) => {
-      const mm = arr.reduce((s, x) => s + x.made, 0), aa = arr.reduce((s, x) => s + x.att, 0);
-      return aa ? mm / aa * 100 : 0;
-    };
-    return Object.keys(g).map(k => {
-      const list = g[k].slice().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-      const m = list.reduce((s, x) => s + x.made, 0), a = list.reduce((s, x) => s + x.att, 0);
-      let trend = null;
-      if (list.length >= 4) {
-        const h = Math.floor(list.length / 2);
-        trend = Math.round(pc(list.slice(h)) - pc(list.slice(0, h)));
-      }
-      return { name: k, m, a, pct: Math.round(m / a * 100), sessions: list.length, trend };
-    }).sort((x, y) => y.pct - x.pct);
-  }
-
-  function renderStrengths() {
-    const types = summarize(x => x.type || "Otro");
-    const zones = summarize(x => x.zone || "Sin zona");
-    if (!types.length) {
-      $("strengths").innerHTML = '<div class="muted">Registra tiros para ver tus fortalezas y debilidades.</div>';
-      return;
-    }
-    const rated = types.filter(t => t.a >= 10);
-    const verdict = rated.length >= 2
-      ? '<div><span class="chip on">Fortaleza: ' + esc(rated[0].name) + ' (' + rated[0].pct + '%)</span> ' +
-        '<span class="chip lvl-Avanzado">Debilidad: ' + esc(rated[rated.length - 1].name) + ' (' + rated[rated.length - 1].pct + '%)</span></div>'
-      : '<div class="muted">Necesitas al menos 10 intentos en dos tipos de tiro para marcar fortalezas y debilidades.</div>';
-    const trendTxt = (t) => t.trend === null
-      ? 'Necesitas al menos 4 registros para ver tendencia'
-      : (t.trend > 0 ? 'Mejoró ' + t.trend + ' pts' : t.trend < 0 ? 'Bajó ' + (-t.trend) + ' pts' : 'Sin cambio');
-    const row = (t) => '<div class="log"><div><b>' + esc(t.name) + '</b> · ' + t.m + '/' + t.a + ' (' + t.pct + '%)' +
-      '<div class="muted">' + t.sessions + ' registro(s) · ' + trendTxt(t) + '</div></div></div>';
-    $("strengths").innerHTML = verdict +
-      '<div style="margin-top:10px"><b>Por tipo de tiro</b></div>' + types.map(row).join("") +
-      '<div style="margin-top:10px"><b>Por zona</b></div>' + zones.map(row).join("");
-  }
-
-  function renderProgress() {
-    const s = stats();
-    $("sSessions").textContent = s.sessions;
-    $("sPct").textContent = s.pct + "%";
-    $("sStreak").textContent = s.streak;
-    $("sLevel").textContent = s.level;
-    $("bestTxt").textContent = "Récord: " + best + " aciertos en 1 minuto";
-    $("badges").innerHTML = badges(s).map(([n, ok]) =>
-      '<span class="chip' + (ok ? ' on' : '') + '">' + (ok ? '✓ ' : '') + esc(n) + '</span>').join("");
-    renderZones();
-    renderStrengths();
-    if (!log.length) {
-      $("logList").innerHTML = '<div class="muted">Aún no hay sesiones registradas.</div>';
-      return;
-    }
-    $("logList").innerHTML = log.map(x => `
-      <div class="log">
-        <div>
-          <b>${esc(x.type)}</b> · ${esc(x.zone || "Sin zona")} · ${esc(x.date)}
-          <div class="muted">${x.made}/${x.att} anotados (${Math.round(x.made / x.att * 100)}%)${x.notes ? " · " + esc(x.notes) : ""}</div>
-        </div>
-        <button class="btn ghost small" data-del="${x.id}">Borrar</button>
-      </div>`).join("");
-    document.querySelectorAll("[data-del]").forEach(b => {
-      b.onclick = () => {
-        log = log.filter(x => String(x.id) !== b.dataset.del);
-        store.set("bbLog", log);
-        renderAll();
-      };
-    });
-  }
-
-  function renderAll() {
-    renderHud();
-    renderProgress();
-    renderHome();
-  }
-
-  // ---------- Plan semanal según el enfoque ----------
-  const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-  function makePlan(p) {
-    const rotation = p.focus === "Entrenamiento completo" ? FUNDAMENTOS : [p.focus];
-    return {
-      made: todayKey(),
-      days: DAYS.map((d, i) => {
-        if (i === 6) return { day: d, focus: "Descanso", items: [], total: 0, done: false };
-        const f = rotation[i % rotation.length];
-        const r = buildRoutine(Object.assign({}, p, { focus: f }));
-        return { day: d, focus: f, items: r.routine.map(e => ({ n: e.n, f: e.f, min: e.min, d: e.d })), total: r.total, done: false };
-      })
-    };
-  }
-  function renderPlan() {
-    const plan = store.get("bbPlan", null);
-    if (!plan) { $("planList").innerHTML = ""; return; }
-    $("planList").innerHTML = plan.days.map((d, i) => {
-      const body = d.focus === "Descanso"
-        ? '<div class="muted">Descanso. Estira y recupérate.</div>'
-        : (d.items.length
-            ? d.items.map(e => '<div class="muted">· ' + esc(e.n) + ' (' + e.min + ' min)</div>').join("") +
-              '<div class="muted">Total aprox.: ' + d.total + ' min</div>' +
-              '<button class="btn small" data-hecho="' + i + '" ' + (d.done ? 'disabled' : '') + '>' + (d.done ? 'Hecho' : 'Marcar como hecho') + '</button>'
-            : '<div class="muted">No hay ejercicios con estos filtros. Cambia el lugar o el enfoque.</div>');
-      return '<div class="routine-item"><div style="flex:1"><b>' + d.day + ' · ' + esc(d.focus) + '</b>' + body + '</div></div>';
-    }).join("");
-    document.querySelectorAll("[data-hecho]").forEach(b => {
-      b.onclick = () => {
-        const i = parseInt(b.dataset.hecho, 10);
-        const plan2 = store.get("bbPlan", null);
-        if (!plan2 || plan2.days[i].done) return;
-        plan2.days[i].done = true;
-        store.set("bbPlan", plan2);
-        done.unshift({ id: Date.now() + i, date: todayKey() });
-        store.set("bbDone", done);
-        renderPlan();
-        renderAll();
-      };
-    });
-  }
-  $("planBtn").addEventListener("click", () => {
-    profile = readProfileForm();
-    store.set("bbProfile", profile);
-    store.set("bbPlan", makePlan(profile));
-    renderPlan();
-  });
-
-  // ---------- Inicio y bienvenida ----------
-  function renderHome() {
-    const plan = store.get("bbPlan", null);
-    const todayIdx = (new Date().getDay() + 6) % 7;
-    const DN = ["L", "M", "M", "J", "V", "S", "D"];
-    $("homeHi").textContent = profile.name ? "Hola, " + profile.name : "Hola";
-    $("weekStrip").innerHTML = DN.map((d, i) =>
-      '<div class="' + (i === todayIdx ? 'today ' : '') + (plan && plan.days[i] && plan.days[i].done ? 'done' : '') + '">' + d + '</div>').join("");
-    const card = $("todayCard");
-    if (!plan) {
-      card.innerHTML = '<h2>Hoy</h2><div class="muted">Aún no tienes plan semanal. Ve a Mi rutina y genera uno.</div><button class="btn" id="goPlan">Ir a Mi rutina</button>';
-      $("goPlan").onclick = () => showTab("rutina");
-      return;
-    }
-    const d = plan.days[todayIdx];
-    if (d.focus === "Descanso") {
-      card.innerHTML = '<h2>Hoy</h2><div style="font-family:Bangers,Impact,sans-serif;font-size:2rem">Descanso</div><div class="muted">Estira y recupérate. Mañana seguimos.</div>';
-      return;
-    }
-    if (d.done) {
-      card.innerHTML = '<h2>Hoy · ' + esc(d.focus) + '</h2><div><b>Entrenamiento de hoy completado.</b></div>';
-      return;
-    }
-    card.innerHTML = '<h2>Hoy · ' + esc(d.focus) + '</h2>' +
-      '<div class="muted">' + d.items.length + ' ejercicios · ~' + d.total + ' min</div>' +
-      (d.items.length
-        ? '<button class="btn" id="homeStart">Empezar entrenamiento</button>'
-        : '<div class="muted" style="margin-top:8px">No hay ejercicios con estos filtros. Cambia el lugar o el enfoque en Mi rutina.</div>') +
-      '<div style="margin-top:10px">' + d.items.map(e => '<div class="muted">· ' + esc(e.n) + ' (' + e.min + ' min)</div>').join("") + '</div>';
-    if (d.items.length) {
-      $("homeStart").onclick = () => {
-        showRoutine(d.items, "Hoy · " + d.focus + " (~" + d.total + " min)", todayIdx);
-        showTab("rutina");
-      };
-    }
-  }
-
-  const OB_STEPS = ["name", "level", "pos", "focus", "place"];
-  const POSITIONS = ["Base", "Escolta", "Alero", "Ala-pívot", "Pívot"];
-  const OB_LEVELS = [["Principiante", "Apenas empiezas"], ["Intermedio", "Juegas varias veces a la semana"], ["Avanzado", "Compites en equipo"]];
-  let obStep = 0;
-  let obData = { name: "", level: "Principiante", pos: "Base", focus: "Entrenamiento completo", place: "Con aro", time: 30 };
-
-  function buildOpts(id, key, items) {
-    $(id).innerHTML = items.map(([v, sub]) =>
-      '<div class="ob-opt" data-k="' + key + '" data-v="' + esc(v) + '"><div><b>' + esc(v) + '</b>' +
-      (sub ? '<div class="muted" style="color:inherit">' + esc(sub) + '</div>' : '') + '</div></div>').join("");
-    $(id).querySelectorAll(".ob-opt").forEach(el => el.addEventListener("click", () => {
-      obData[key] = el.dataset.v;
-      paintOpts();
-    }));
-  }
-  function paintOpts() {
-    document.querySelectorAll("#onboard .ob-opt").forEach(el => el.classList.toggle("on", obData[el.dataset.k] === el.dataset.v));
-  }
-  function buildWizard() {
-    buildOpts("obLevel", "level", OB_LEVELS);
-    buildOpts("obPos", "pos", POSITIONS.map(p => [p, ""]));
-    buildOpts("obFocus", "focus", FOCUS_OPTIONS.map(f => [f, ""]));
-    buildOpts("obPlace", "place", [["Con aro", ""], ["Sin aro (casa o calle)", ""]]);
-  }
-  function showObStep() {
-    const s = OB_STEPS[obStep];
-    document.querySelectorAll("#onboard .ob-step").forEach(el => el.classList.toggle("hidden", el.dataset.s !== s));
-    $("obStep").textContent = "Paso " + (obStep + 1) + " de " + OB_STEPS.length;
-    $("obBack").style.visibility = obStep === 0 ? "hidden" : "visible";
-    $("obNext").textContent = obStep === OB_STEPS.length - 1 ? "Crear mi plan" : "Siguiente";
-    $("obTime").value = String(obData.time);
-    paintOpts();
-  }
-  function closeOnboarding() {
-    store.set("bbOnboarded", true);
-    $("onboard").classList.add("hidden");
-  }
-  function showOnboardError(msg) {
-    $("obStep").textContent = "Hubo un problema: " + msg;
-    $("obNext").style.display = "";
-    $("obBack").style.display = "";
-  }
-  function finishOnboarding() {
-    try {
-      profile = Object.assign({}, profile, { name: obData.name, level: obData.level, pos: obData.pos, focus: obData.focus, place: obData.place, time: obData.time });
-      store.set("bbProfile", profile);
-      store.set("bbPlan", makePlan(profile));
-      closeOnboarding();
-      fillProfileForm();
-      renderPlan();
-      showTab("inicio");
-    } catch (err) {
-      showOnboardError(err && err.message ? err.message : String(err));
-    }
-  }
-  // Cualquier error no controlado se muestra en la bienvenida en vez de dejarla trabada
-  window.addEventListener("error", (ev) => {
-    if (!$("onboard").classList.contains("hidden")) showOnboardError(ev.message || "error desconocido");
-  });
-  function setupOnboarding() {
-    buildWizard();
-    // Si ya tienes plan o ya pasaste la bienvenida, no vuelve a salir
-    if (store.get("bbOnboarded", false) || store.get("bbPlan", null)) { store.set("bbOnboarded", true); return; }
-    obData = Object.assign({}, obData, { name: profile.name || "", level: profile.level, focus: profile.focus, place: profile.place, time: profile.time });
-    $("obName").value = obData.name;
-    obStep = 0;
-    showObStep();
+  const OB = ["name", "exp", "pos", "focus", "gaps", "place", "start"];
+  let obI = 0; let ob = {};
+  function startOnboarding(withIntro) {
+    ob = JSON.parse(JSON.stringify(profile)); obI = 0;
     $("onboard").classList.remove("hidden");
+    if (withIntro) { introI = 0; showIntro(); }
+    renderOb();
+  }
+  function opt(key, val, sub, multi, icon) {
+    const on = multi ? (ob[key] || []).includes(val) : ob[key] === val;
+    return '<div class="opt' + (on ? " on" : "") + '" data-k="' + key + '" data-v="' + esc(val) + '"' + (multi ? ' data-multi="1"' : "") + '><div class="ic">' + esc(icon || val.charAt(0)) + '</div><div><b>' + esc(val) + "</b>" + (sub ? '<div class="muted small">' + esc(sub) + "</div>" : "") + '</div><div class="radio"></div></div>';
+  }
+  function title(t, sub) { return '<div class="h1" style="font-size:1.7rem">' + t + "</div>" + (sub ? '<div class="muted" style="margin:6px 0 16px">' + sub + "</div>" : '<div style="height:16px"></div>'); }
+  function renderOb() {
+    const k = OB[obI]; $("obErr").textContent = "";
+    $("obStepTxt").textContent = "Paso " + (obI + 1) + " de " + OB.length;
+    $("obProg").innerHTML = OB.map((_, i) => '<i class="' + (i <= obI ? "on" : "") + '"></i>').join("");
+    let h = "";
+    if (k === "name") h = title("Hola, ¿cómo te llamas?", "Todo se arma alrededor de ti: tu ritmo, tus metas y tu plan.") + '<input id="obName" placeholder="Tu nombre" value="' + esc(ob.name || "") + '" style="text-align:center;font-size:1.1rem;padding:14px">';
+    if (k === "exp") h = title("¿Cuánto has jugado?", "No hay respuesta incorrecta; solo define dónde empieza tu plan.") + EXPERIENCE.map(e => opt("exp", e[0], e[1])).join("");
+    if (k === "pos") h = title("¿En qué posición juegas?", "Ajustamos los ejercicios a lo que pide tu posición.") + POSITIONS.map(p => opt("pos", p[0], p[1])).join("");
+    if (k === "focus") h = title("¿Qué quieres mejorar?", "Elige uno o varios.") + FUNDAMENTOS.map(f => opt("focus", f, "", true)).join("");
+    if (k === "gaps") h = title("¿Qué te cuesta más?", "Opcional. Le daremos más peso en tus entrenamientos.") + GAPS.map(g => opt("gaps", g[0], g[1], true, "!")).join("");
+    if (k === "place") h = title("¿Dónde y cuánto entrenas?") + opt("place", "Con aro", "Cancha, parque o gimnasio", false, "◎") + opt("place", "Sin aro (casa o calle)", "Solo balón y espacio", false, "⌂") +
+      '<div class="row"><div><label>Minutos por sesión</label><select id="obTime">' + [15, 30, 45, 60].map(t => '<option value="' + t + '"' + (ob.time === t ? " selected" : "") + ">" + t + " min</option>").join("") + "</select></div>" +
+      '<div><label>Días por semana</label><select id="obDays">' + [3, 4, 5].map(t => '<option value="' + t + '"' + (ob.days === t ? " selected" : "") + ">" + t + " días</option>").join("") + "</select></div></div>";
+    if (k === "start") h = title("¿Por dónde quieres empezar?", "Esto define tu pantalla de inicio. Puedes cambiarlo cuando quieras.") + STARTS.map(s => opt("start", s[0], s[1])).join("");
+    $("obBody").innerHTML = h;
+    $("obBack").style.visibility = obI === 0 ? "hidden" : "visible";
+    $("obNext").textContent = obI === OB.length - 1 ? "Crear mi plan →" : "Continuar →";
+    $("obFoot").classList.remove("hidden");
+    $("obBody").querySelectorAll(".opt").forEach(el => el.onclick = () => {
+      const key = el.dataset.k, v = el.dataset.v;
+      if (el.dataset.multi) { const a = ob[key] || []; ob[key] = a.includes(v) ? a.filter(x => x !== v) : a.concat(v); }
+      else ob[key] = key === "start" ? (STARTS.find(s => s[0] === v) || [])[2] : v;
+      renderOb();
+    });
+    if (k === "start") $("obBody").querySelectorAll(".opt").forEach(el => { const s = STARTS.find(x => x[0] === el.dataset.v); el.classList.toggle("on", s && s[2] === ob.start); });
   }
   $("obNext").addEventListener("click", () => {
-    const s = OB_STEPS[obStep];
-    if (s === "name") {
-      const v = $("obName").value.trim();
-      if (!v) { $("obStep").textContent = "Escribe tu nombre para continuar"; return; }
-      obData.name = v;
-    }
-    if (s === "place") obData.time = parseInt($("obTime").value, 10) || 30;
-    if (obStep < OB_STEPS.length - 1) { obStep++; showObStep(); return; }
+    const k = OB[obI];
+    if (k === "name") { const v = $("obName").value.trim(); if (!v) { $("obErr").textContent = "Escribe tu nombre para continuar."; return; } ob.name = v; }
+    if (k === "focus" && !(ob.focus || []).length) { $("obErr").textContent = "Elige al menos un fundamento."; return; }
+    if (k === "place") { ob.time = parseInt($("obTime").value, 10) || 30; ob.days = parseInt($("obDays").value, 10) || 3; }
+    if (obI < OB.length - 1) { obI++; renderOb(); window.scrollTo(0, 0); $("onboard").scrollTop = 0; return; }
     finishOnboarding();
   });
-  $("obBack").addEventListener("click", () => { if (obStep > 0) { obStep--; showObStep(); } });
-  $("obSkip").addEventListener("click", closeOnboarding);
+  $("obBack").addEventListener("click", () => { if (obI > 0) { obI--; renderOb(); } });
+
+  function finishOnboarding() {
+    // Primero se guarda todo; la animación es solo visual.
+    try {
+      const levelChanged = profile.exp !== ob.exp;
+      profile = Object.assign({}, profile, ob);
+      store.set("bbProfile", profile);
+      if (!program || levelChanged) program = { level: startLevel(), week: 1, n: 1 };
+      store.set("bbProgram", program);
+      store.set("bbOnboardedV2", true);
+    } catch (err) { $("obErr").textContent = "Hubo un problema al guardar: " + (err && err.message); return; }
+    $("obFoot").classList.add("hidden");
+    $("obStepTxt").textContent = ""; $("obProg").innerHTML = "";
+    $("obBody").innerHTML = '<div class="h1" style="text-align:center;margin-top:30px">Creando tu plan</div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffe3d6" stroke-width="8"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="#ff5a1f" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><b id="ringPct">0%</b></div><div class="muted" style="text-align:center" id="ringTxt">Calibrando para nivel ' + esc(profile.exp.toLowerCase()) + "...</div>";
+    let p = 0;
+    const msgs = ["Calibrando para nivel " + profile.exp.toLowerCase() + "...", "Eligiendo ejercicios de " + profile.focus.join(", ").toLowerCase() + "...", "Armando tu semana..."];
+    const iv = setInterval(() => {
+      p = Math.min(100, p + 4);
+      const arc = $("ringArc"); if (arc) arc.setAttribute("stroke-dashoffset", String(276.5 * (1 - p / 100)));
+      const pc = $("ringPct"); if (pc) pc.textContent = p + "%";
+      const tx = $("ringTxt"); if (tx) tx.textContent = msgs[Math.min(2, Math.floor(p / 34))];
+      if (p >= 100) { clearInterval(iv); showPlanSummary(); }
+    }, 40);
+  }
+  function showPlanSummary() {
+    const w = programWorkout(program);
+    $("obBody").innerHTML = title("Tu plan está listo, " + esc(profile.name)) +
+      '<div class="card"><div class="sum-row"><span>Experiencia</span><b>' + esc(profile.exp) + '</b></div><div class="sum-row"><span>Posición</span><b>' + esc(profile.pos) + '</b></div><div class="sum-row"><span>Enfoque</span><b>' + esc(profile.focus.join(" · ")) + '</b></div><div class="sum-row"><span>Debilidades</span><b>' + esc(profile.gaps.join(" · ") || "—") + "</b></div></div>" +
+      '<div class="card"><span class="pill">Programa</span><div class="h2" style="margin-top:6px">Fundamentos de basquetbol</div><div class="muted small">Empiezas en nivel ' + program.level + " · " + LEVEL_NAMES[program.level - 1] + "</div>" +
+      '<div class="stats3" style="margin-top:10px"><div><b>5</b><span>Niveles</span></div><div><b>20</b><span>Semanas</span></div><div><b>' + 20 * profile.days + "</b><span>Entrenos</span></div></div>" +
+      '<div class="sum-row" style="margin-top:8px"><span>Primer entrenamiento</span><b>' + w.steps.length + " ejercicios · ~" + Math.round(w.total / 60) + " min</b></div></div>" +
+      '<button class="btn block" id="obGo">▶ Empezar mi primer entrenamiento</button><div style="height:10px"></div><button class="btn ghost block" id="obHome">Ir al inicio</button>';
+    $("obGo").onclick = () => { closeOnboarding(); openDetail(programWorkout(program)); };
+    $("obHome").onclick = () => { closeOnboarding(); showTab(profile.start || "inicio"); };
+  }
+  function closeOnboarding() { $("onboard").classList.add("hidden"); $("obIntro").classList.add("hidden"); renderAll(); }
+
+  // ---------- Errores visibles en vez de pantallas trabadas ----------
+  window.addEventListener("error", (ev) => {
+    const msg = "Algo falló: " + (ev.message || "error") + ". Tus datos están a salvo.";
+    if (!$("onboard").classList.contains("hidden")) { $("obErr").textContent = msg; $("obFoot").classList.remove("hidden"); }
+  });
+
+  function renderAll() { renderHud(); renderHome(); }
 
   // ---------- Inicio ----------
-  renderFilters();
-  renderExercises();
-  fillProfileForm();
-  setupOnboarding();
-  renderPlan();
+  defaults();
+  store.set("bbProgram", program);
   renderAll();
-  showTab("inicio");
+  if (!store.get("bbOnboardedV2", false)) startOnboarding(true);
+  else showTab(profile.start && profile.start !== "historial" ? profile.start : "inicio");
+
+  // Para pruebas
+  window.__bb = { buildWorkout, programWorkout, get program() { return program; }, get profile() { return profile; } };
 })();
 </script>
 <script>
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
 </script>
 </body>
 </html>
