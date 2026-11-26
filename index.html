@@ -234,7 +234,7 @@
 
   <!-- COACHING -->
   <section id="tab-coaching" class="hidden">
-    <div class="h1">Coaching de voz</div>
+    <div class="banner" style="height:180px;background-image:url('assets/coach.webp')"><span class="tag">Audio coaching</span></div><div class="h1">Coaching de voz</div>
     <div class="muted" style="margin:4px 0 14px">Sube el volumen, deja el teléfono en el piso y sigue las órdenes del coach. No necesitas mirar la pantalla.</div>
     <div id="coachList"></div>
   </section>
@@ -372,9 +372,9 @@
   // ---------- Datos ----------
   const FUNDAMENTOS = ["Tiro", "Bote", "Pase", "Defensa", "Pies y movilidad", "Acondicionamiento"];
   const IMG = {
-    "Tiro": "assets/fund-tiro.webp", "Bote": "assets/fund-bote.webp", "Pase": "assets/character_360.webp",
+    "Tiro": "assets/fund-tiro.webp", "Bote": "assets/fund-bote.webp", "Pase": "assets/fund-pase.webp",
     "Defensa": "assets/fund-defensa.webp", "Pies y movilidad": "assets/fund-pies.webp", "Acondicionamiento": "assets/fund-acond.webp",
-    "Calentamiento": "assets/gym_640.webp", "Enfriamiento": "assets/court_640.webp"
+    "Calentamiento": "assets/warmup.webp", "Enfriamiento": "assets/cooldown.webp"
   };
   const LEVEL_NAMES = ["Recién empezando", "En desarrollo", "Competitivo", "Selección", "Élite"];
   const DIFF = ["Principiante", "Intermedio", "Avanzado"];
@@ -625,7 +625,7 @@
   // ---------- Entrenar ----------
   function renderTrain() {
     const pct = Math.round(((program.week - 1) * profile.days + program.n - 1) / (4 * profile.days) * 100);
-    $("programCard").innerHTML = '<div class="banner" style="background-image:url(\'assets/court_640.webp\')"><span class="tag">Programa</span></div>' +
+    $("programCard").innerHTML = '<div class="banner" style="background-image:url(\'assets/welcome.webp\');background-position:center 40%"><span class="tag">Programa</span></div>' +
       '<div class="h2">Fundamentos de basquetbol</div><div class="muted">5 niveles · 4 semanas por nivel · ' + profile.days + ' entrenamientos por semana</div>' +
       '<div style="margin-top:10px">' + LEVEL_NAMES.map((n, i) => {
         const lv = i + 1; const cls = lv < program.level ? "ok" : lv === program.level ? "cur" : "";
@@ -804,7 +804,7 @@
     if (wasProgram) advanceProgram();
     P.phase = "end";
     say("¡Entrenamiento terminado! Buen trabajo.");
-    $("playerIn").innerHTML = '<div style="margin:auto 0;text-align:center"><div class="display" style="font-size:3rem;color:var(--accent)">¡Terminado!</div>' +
+    $("playerIn").innerHTML = '<div style="margin:auto 0;text-align:center"><img src="assets/celebrate.webp" alt="" style="width:62%;max-width:260px;border-radius:16px;border:2px solid #000"><div class="display" style="font-size:3rem;color:var(--accent)">¡Terminado!</div>' +
       '<div style="font-size:1.2rem;font-weight:800;margin:6px 0">' + esc(w.title) + "</div>" +
       '<div class="small" style="color:#cfd2dc">' + mins + " min · " + w.steps.length + " ejercicios" + (P.shots ? " · " + P.shots + " tiros registrados" : "") + " · +20 XP</div>" +
       (wasProgram ? '<div class="small" style="color:#cfd2dc;margin-top:6px">Siguiente: Semana ' + program.week + ", nivel " + program.level + "</div>" : "") +
@@ -886,7 +886,7 @@
       };
     } else {
       save();
-      $("playerIn").innerHTML = '<div style="margin:auto 0;text-align:center"><div class="display" style="font-size:3rem;color:var(--accent)">¡Terminado!</div><div style="font-weight:800">' + esc(c.n) + '</div><div class="small" style="color:#cfd2dc">' + mins + ' min · +15 XP</div><button class="btn block" id="pDone" style="margin-top:24px">Listo</button></div>';
+      $("playerIn").innerHTML = '<div style="margin:auto 0;text-align:center"><img src="assets/celebrate.webp" alt="" style="width:62%;max-width:260px;border-radius:16px;border:2px solid #000"><div class="display" style="font-size:3rem;color:var(--accent)">¡Terminado!</div><div style="font-weight:800">' + esc(c.n) + '</div><div class="small" style="color:#cfd2dc">' + mins + ' min · +15 XP</div><button class="btn block" id="pDone" style="margin-top:24px">Listo</button></div>';
       $("pDone").onclick = () => { closePlayer(); renderAll(); showTab("inicio"); };
     }
   }
@@ -999,7 +999,7 @@
   });
 
   // ---------- Bienvenida ----------
-  const INTRO = [["assets/court_640.webp", "¿Listo para subir tu nivel de juego?"], ["assets/gym_640.webp", "Entrena solo, con un coach en tu oído. Gratis y sin anuncios."]];
+  const INTRO = [["assets/welcome.webp", "¿Listo para subir tu nivel de juego?"], ["assets/coach-tall.webp", "Entrena solo, con un coach en tu oído. Gratis y sin anuncios."]];
   let introI = 0;
   function showIntro() {
     $("obIntro").classList.remove("hidden");
