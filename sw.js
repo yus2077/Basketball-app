@@ -19,7 +19,16 @@ const FILES = [
   "./assets/coach.webp",
   "./assets/coach-tall.webp",
   "./assets/celebrate.webp",
-  "./assets/welcome.webp"
+  "./assets/welcome.webp",
+  "./assets/fund-tiro-sq.webp",
+  "./assets/fund-bote-sq.webp",
+  "./assets/fund-pase-sq.webp",
+  "./assets/fund-defensa-sq.webp",
+  "./assets/fund-pies-sq.webp",
+  "./assets/fund-acond-sq.webp",
+  "./assets/warmup-sq.webp",
+  "./assets/cooldown-sq.webp",
+  "./assets/coach-sq.webp"
 ];
 
 self.addEventListener("install", (e) => {
